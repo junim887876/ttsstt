@@ -14,60 +14,67 @@
 
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@2.16.105/build/pdf.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 
   <style>
     :root {
-      --primary: #007aff;
-      --primary-gradient: linear-gradient(135deg, #007aff 0%, #5856d6 100%);
-      --accent-green: #25d366;
-      --accent-purple: #af52de;
-      --danger: #ff3b30;
+      --primary: #0a84ff;
+      --primary-gradient: linear-gradient(135deg, #0a84ff 0%, #5e5ce6 55%, #bf5af2 100%);
+      --accent-green: #30d158;
+      --accent-orange: #ff9f0a;
+      --danger: #ff453a;
 
-      --bg: #f2f2f7;
-      --card-bg: rgba(255, 255, 255, 0.86);
-      --card-solid: #ffffff;
-      --text: #000000;
-      --text-secondary: #6e6e73;
-      --border: rgba(60, 60, 67, 0.14);
-      --glass-blur: blur(22px) saturate(180%);
-      --shadow: 0 10px 28px rgba(0, 0, 0, 0.06);
-      --search-bg: rgba(118, 118, 128, 0.13);
+      --bg: #eef2f8;
+      --aurora: radial-gradient(circle at 12% 8%, rgba(10, 132, 255, 0.22), transparent 42%),
+                radial-gradient(circle at 88% 14%, rgba(191, 90, 242, 0.18), transparent 40%),
+                radial-gradient(circle at 50% 95%, rgba(48, 209, 88, 0.14), transparent 48%);
+      --card-bg: rgba(255, 255, 255, 0.74);
+      --card-elevated: rgba(255, 255, 255, 0.9);
+      --text: #0b0d12;
+      --text-secondary: #5a6070;
+      --border: rgba(15, 23, 42, 0.11);
+      --glass-blur: blur(28px) saturate(195%);
+      --shadow: 0 14px 36px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.78);
+      --search-bg: rgba(120, 120, 128, 0.13);
     }
 
     body.theme-dark {
-      --bg: #000000;
-      --card-bg: rgba(28, 28, 30, 0.84);
-      --card-solid: #1c1c1e;
-      --text: #ffffff;
-      --text-secondary: #98989d;
-      --border: rgba(255, 255, 255, 0.16);
-      --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-      --search-bg: rgba(118, 118, 128, 0.24);
+      --bg: #0a081d;
+      --aurora: radial-gradient(circle at 15% 6%, rgba(10, 132, 255, 0.26), transparent 46%),
+                radial-gradient(circle at 86% 18%, rgba(175, 82, 222, 0.22), transparent 44%),
+                radial-gradient(circle at 50% 100%, rgba(94, 92, 230, 0.2), transparent 52%);
+      --card-bg: rgba(24, 22, 52, 0.7);
+      --card-elevated: rgba(34, 31, 70, 0.86);
+      --text: #f5f7ff;
+      --text-secondary: #a2a8c6;
+      --border: rgba(255, 255, 255, 0.14);
+      --shadow: 0 16px 42px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      --search-bg: rgba(255, 255, 255, 0.09);
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", sans-serif;
     }
 
     body {
-      background: var(--bg);
+      background-color: var(--bg);
+      background-image: var(--aurora);
+      background-attachment: fixed;
       color: var(--text);
       padding-top: max(env(safe-area-inset-top), 18px);
-      padding-bottom: calc(env(safe-area-inset-bottom) + 98px);
+      padding-bottom: calc(env(safe-area-inset-bottom) + 106px);
       min-height: 100dvh;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
 
     header {
-      padding: 10px 20px 14px;
-      max-width: 480px;
+      padding: 8px 20px 14px;
+      max-width: 520px;
       margin: 0 auto;
       display: flex;
       justify-content: space-between;
@@ -75,11 +82,10 @@
       gap: 10px;
     }
 
-    header h1 {
-      font-size: 30px;
-      font-weight: 800;
-      letter-spacing: -0.7px;
-    }
+    .brand-title h1 { font-size: 29px; font-weight: 800; letter-spacing: -0.8px; line-height: 1.05; }
+    .brand-sub { font-size: 12px; color: var(--text-secondary); margin-top: 3px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .net-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-green); display: inline-block; }
+    .net-dot.off { background: var(--accent-orange); }
 
     .header-actions { display: flex; gap: 8px; align-items: center; }
 
@@ -88,254 +94,229 @@
       backdrop-filter: var(--glass-blur);
       -webkit-backdrop-filter: var(--glass-blur);
       border: 0.5px solid var(--border);
-      min-width: 40px;
-      height: 40px;
-      padding: 0 12px;
-      border-radius: 999px;
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
+      min-width: 42px; height: 42px; padding: 0 13px; border-radius: 999px;
+      color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer;
       box-shadow: var(--shadow);
     }
 
-    .container { max-width: 480px; margin: 0 auto; padding: 0 18px; }
+    .container { max-width: 520px; margin: 0 auto; padding: 0 18px; }
 
     .section-card {
       background: var(--card-bg);
       backdrop-filter: var(--glass-blur);
       -webkit-backdrop-filter: var(--glass-blur);
-      border-radius: 22px;
-      padding: 18px;
+      border-radius: 26px; padding: 18px;
+      border: 0.5px solid var(--border);
+      box-shadow: var(--shadow); margin-bottom: 14px;
+    }
+
+    /* Barra global de progresso Apple Glass */
+    .upload-pill {
+      display: none;
+      margin-bottom: 12px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: var(--card-elevated);
+      backdrop-filter: var(--glass-blur);
       border: 0.5px solid var(--border);
       box-shadow: var(--shadow);
-      margin-bottom: 14px;
     }
+    .upload-pill.show { display: block; }
+    .upload-pill-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 7px; }
+    .progress-track { height: 7px; border-radius: 999px; background: var(--search-bg); overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; border-radius: 999px; background: var(--primary-gradient); transition: width 0.2s ease; }
+
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat-pill {
+      background: var(--card-bg); backdrop-filter: var(--glass-blur);
+      border: 0.5px solid var(--border); box-shadow: var(--shadow);
+      border-radius: 18px; padding: 10px 12px;
+    }
+    .stat-pill .num { font-size: 19px; font-weight: 800; letter-spacing: -0.4px; }
+    .stat-pill .lbl { font-size: 11px; color: var(--text-secondary); font-weight: 600; }
 
     .tab-content { display: none; }
-    .tab-content.active { display: block; }
+    .tab-content.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
-    .search-wrapper { position: relative; margin-bottom: 12px; }
+    .toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+    .search-wrapper { position: relative; flex: 1; }
     .search-wrapper input {
-      width: 100%;
-      padding: 13px 16px 13px 42px;
-      background: var(--search-bg);
-      border: none;
-      border-radius: 16px;
-      font-size: 16px;
-      color: var(--text);
-      outline: none;
+      width: 100%; padding: 13px 38px 13px 42px;
+      background: var(--card-elevated); backdrop-filter: var(--glass-blur);
+      border: 0.5px solid var(--border); border-radius: 18px;
+      font-size: 15px; color: var(--text); outline: none; box-shadow: var(--shadow);
     }
-    .search-icon {
-      position: absolute;
-      left: 13px;
-      top: 50%;
-      transform: translateY(-50%);
-      opacity: 0.5;
+    .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); opacity: 0.55; pointer-events: none; }
+    .clear-btn {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      border: none; background: var(--search-bg); color: var(--text);
+      width: 22px; height: 22px; border-radius: 999px; font-size: 12px; cursor: pointer; display: none;
+    }
+    .clear-btn.show { display: block; }
+
+    .sort-select {
+      padding: 12px 10px; border-radius: 18px; border: 0.5px solid var(--border);
+      background: var(--card-elevated); color: var(--text); font-size: 13px; font-weight: 700; outline: none;
+      box-shadow: var(--shadow);
     }
 
-    .chips-wrapper, .subchips-wrapper {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 10px;
-      scrollbar-width: none;
-    }
+    .chips-wrapper, .subchips-wrapper { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
     .chips-wrapper::-webkit-scrollbar, .subchips-wrapper::-webkit-scrollbar { display: none; }
 
     .chip {
-      background: var(--card-solid);
-      color: var(--text-secondary);
-      border: 0.5px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
+      background: var(--card-bg); backdrop-filter: var(--glass-blur); color: var(--text-secondary);
+      border: 0.5px solid var(--border); padding: 8px 15px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; box-shadow: var(--shadow);
     }
     .chip.active { background: var(--primary-gradient); color: #fff; border-color: transparent; }
 
     .subchip {
-      background: var(--search-bg);
-      color: var(--text-secondary);
-      border: none;
-      padding: 6px 12px;
-      border-radius: 12px;
-      font-size: 12px;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
+      background: var(--search-bg); color: var(--text-secondary); border: 0.5px solid var(--border);
+      padding: 6px 12px; border-radius: 13px; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer;
     }
     .subchip.active { background: var(--text); color: var(--bg); }
 
     .card {
-      background: var(--card-bg);
-      backdrop-filter: var(--glass-blur);
-      -webkit-backdrop-filter: var(--glass-blur);
-      border-radius: 20px;
-      padding: 15px;
-      margin-bottom: 12px;
-      border: 0.5px solid var(--border);
-      box-shadow: var(--shadow);
-      position: relative;
-      overflow: hidden;
+      background: var(--card-bg); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+      border-radius: 24px; padding: 15px; margin-bottom: 12px;
+      border: 0.5px solid var(--border); box-shadow: var(--shadow); position: relative; overflow: hidden;
     }
-
-    .card-stripe { position: absolute; left: 0; top: 0; bottom: 0; width: 6px; }
+    .card-stripe { position: absolute; left: 0; top: 0; bottom: 0; width: 5px; }
     .card-top { display: flex; gap: 12px; align-items: center; padding-left: 6px; margin-bottom: 12px; }
     .card-icon {
-      width: 44px; height: 44px; border-radius: 14px;
-      background: var(--primary-gradient); color: #fff;
-      display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;
+      width: 48px; height: 48px; border-radius: 16px; background: var(--primary-gradient); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 21px; flex-shrink: 0;
     }
     .card-meta { min-width: 0; flex: 1; }
     .card-meta h3 { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .card-meta p { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
-    .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
-    .badge { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 999px; color: #fff; text-transform: uppercase; }
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
+    .badge { font-size: 10px; font-weight: 800; padding: 3px 9px; border-radius: 999px; color: #fff; text-transform: uppercase; letter-spacing: 0.3px; }
     .badge.sub { background: var(--search-bg); color: var(--text); }
+    .badge.pending { background: rgba(255, 159, 10, 0.2); color: var(--accent-orange); }
+    .badge.local { background: rgba(48, 209, 88, 0.18); color: #19a34a; }
+    body.theme-dark .badge.local { color: #4ade80; }
 
-    .card-actions {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
+    .card-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
 
     .btn {
-      border: none;
-      border-radius: 12px;
-      padding: 10px 8px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      background: var(--search-bg);
-      color: var(--text);
+      border: 0.5px solid var(--border); border-radius: 14px; padding: 10px 8px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      background: var(--search-bg); color: var(--text);
     }
-    .btn.primary { background: var(--primary-gradient); color: #fff; }
-    .btn.whatsapp { background: rgba(37, 211, 102, 0.18); color: #1ea952; }
+    .btn.primary { background: var(--primary-gradient); color: #fff; border-color: transparent; }
+    .btn.whatsapp { background: rgba(48, 209, 88, 0.18); color: #159947; border-color: rgba(48, 209, 88, 0.3); }
     body.theme-dark .btn.whatsapp { color: #4ade80; }
-    .btn.danger { background: rgba(255, 59, 48, 0.15); color: var(--danger); }
+    .btn.danger { background: rgba(255, 69, 58, 0.16); color: var(--danger); border-color: rgba(255, 69, 58, 0.28); }
 
     .dropzone {
-      border: 2px dashed rgba(0, 122, 255, 0.45);
-      background: rgba(0, 122, 255, 0.05);
-      border-radius: 18px;
-      padding: 24px 14px;
-      text-align: center;
-      cursor: pointer;
+      border: 1.5px dashed rgba(10, 132, 255, 0.55); background: rgba(10, 132, 255, 0.07);
+      border-radius: 22px; padding: 26px 14px; text-align: center; cursor: pointer;
     }
     .dropzone-title { margin-top: 8px; font-size: 15px; font-weight: 700; color: var(--primary); }
 
     .form-field { margin-top: 12px; }
     .form-field label { display: block; font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 6px; }
     .form-field input, .form-field select {
-      width: 100%; padding: 13px 14px; border-radius: 14px; border: none;
+      width: 100%; padding: 13px 15px; border-radius: 16px; border: 0.5px solid var(--border);
       background: var(--search-bg); color: var(--text); font-size: 16px; outline: none;
     }
 
     .btn-submit {
-      width: 100%; margin-top: 14px; padding: 15px; border: none; border-radius: 16px;
+      width: 100%; margin-top: 14px; padding: 15px; border: none; border-radius: 18px;
       background: var(--primary-gradient); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer;
     }
     .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    .status { font-size: 12px; color: var(--text-secondary); margin-top: 8px; min-height: 16px; }
+    .status { font-size: 12px; color: var(--text-secondary); margin-top: 9px; min-height: 16px; word-break: break-word; }
     .status.err { color: var(--danger); font-weight: 600; }
 
-    /* Visualizador nativo para celular */
-    .viewer-modal {
-      position: fixed; inset: 0; z-index: 1200;
-      background: #0b0b0d; display: none; flex-direction: column;
-    }
+    .viewer-modal { position: fixed; inset: 0; z-index: 1200; background: #070612; display: none; flex-direction: column; }
     .viewer-modal.open { display: flex; }
-
     .viewer-top {
       padding: max(env(safe-area-inset-top), 10px) 12px 10px;
-      background: var(--card-solid); color: var(--text);
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      border-bottom: 0.5px solid var(--border);
+      background: var(--card-elevated); backdrop-filter: var(--glass-blur); color: var(--text);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 0.5px solid var(--border);
     }
     .viewer-top h3 { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
-
     .viewer-controls { display: flex; gap: 6px; align-items: center; }
     .v-btn {
-      border: none; border-radius: 10px; height: 34px; padding: 0 10px;
+      border: 0.5px solid var(--border); border-radius: 11px; height: 34px; padding: 0 10px;
       background: var(--search-bg); color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .v-btn.whatsapp { background: rgba(37, 211, 102, 0.22); color: #4ade80; }
-    .v-btn.close { background: rgba(255, 59, 48, 0.2); color: #ff6961; }
-
-    .viewer-body {
-      flex: 1; overflow: auto; -webkit-overflow-scrolling: touch;
-      padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 12px;
-      touch-action: pan-x pan-y pinch-zoom;
-    }
-
-    #pdfCanvas { background: #fff; border-radius: 8px; display: block; max-width: none; }
-    #viewerImage { max-width: 100%; border-radius: 8px; display: none; }
-
+    .v-btn.whatsapp { background: rgba(48, 209, 88, 0.22); color: #4ade80; }
+    .v-btn.close { background: rgba(255, 69, 58, 0.22); color: #ff6961; }
+    .viewer-body { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 12px; touch-action: pan-x pan-y pinch-zoom; }
+    #pdfCanvas { background: #fff; border-radius: 10px; display: block; max-width: none; }
+    #viewerImage { max-width: 100%; border-radius: 10px; display: none; }
     .viewer-bottom {
       padding: 10px 14px max(env(safe-area-inset-bottom), 12px);
-      background: var(--card-solid); color: var(--text);
-      display: flex; justify-content: space-between; align-items: center;
-      border-top: 0.5px solid var(--border); font-size: 13px; font-weight: 600;
+      background: var(--card-elevated); backdrop-filter: var(--glass-blur); color: var(--text);
+      display: flex; justify-content: space-between; align-items: center; border-top: 0.5px solid var(--border); font-size: 13px; font-weight: 600;
     }
 
     .tab-bar {
-      position: fixed;
-      bottom: max(env(safe-area-inset-bottom), 12px);
-      left: 18px; right: 18px; max-width: 440px; margin: 0 auto;
-      z-index: 900; display: none; justify-content: space-around;
-      background: var(--card-bg); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
-      border: 0.5px solid var(--border); border-radius: 30px; padding: 8px 10px; box-shadow: var(--shadow);
+      position: fixed; bottom: max(env(safe-area-inset-bottom), 14px);
+      left: 18px; right: 18px; max-width: 460px; margin: 0 auto;
+      z-index: 900; display: flex; justify-content: space-around;
+      background: var(--card-elevated); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+      border: 0.5px solid var(--border); border-radius: 999px; padding: 8px 10px; box-shadow: var(--shadow);
     }
-    .tab-bar.visible { display: flex; }
-
     .tab-item {
       border: none; background: none; color: var(--text-secondary);
       font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 2px;
-      cursor: pointer; flex: 1;
+      cursor: pointer; flex: 1; padding: 4px 0;
     }
     .tab-item.active { color: var(--primary); }
     .tab-item .ico { font-size: 19px; }
 
-    .empty { text-align: center; padding: 48px 16px; color: var(--text-secondary); }
+    .empty { text-align: center; padding: 46px 18px; color: var(--text-secondary); background: var(--card-bg); border-radius: 24px; border: 0.5px solid var(--border); }
   </style>
 </head>
 <body>
 
   <header>
-    <h1 id="pageTitle">Comprovantes</h1>
+    <div class="brand-title">
+      <h1 id="pageTitle">Comprovantes</h1>
+      <div class="brand-sub"><span class="net-dot" id="netDot"></span><span id="netLabel">Online · Offline-ready</span></div>
+    </div>
     <div class="header-actions">
-      <button type="button" class="icon-btn" id="logoutBtn" style="display:none;" onclick="sairDrive()">Sair</button>
+      <button type="button" class="icon-btn" id="authBtn" onclick="entrarGoogle(false)">Conectar</button>
       <button type="button" class="icon-btn" id="themeBtn" onclick="alternarTema()">🌙</button>
     </div>
   </header>
 
-  <!-- Login Google Drive -->
-  <section id="authGate" class="container">
-    <div class="section-card">
-      <h3 style="margin-bottom:6px;">🔐 Cofre no Google Drive</h3>
-      <p style="font-size:13px; color:var(--text-secondary); line-height:1.45; margin-bottom:14px;">
-        Conecte sua conta Google autorizada para importar, ler e enviar PDFs pelo WhatsApp com segurança.
-      </p>
-      <button type="button" class="btn-submit" onclick="entrarGoogle(false)">Entrar com Google</button>
-      <div class="status err" id="authStatus"></div>
-    </div>
-  </section>
-
-  <!-- App Principal -->
-  <main id="appMain" class="container" style="display:none;">
-    <section id="tab-docs" class="tab-content active">
-      <div class="search-wrapper">
-        <span class="search-icon">🔍</span>
-        <input type="text" id="searchInput" placeholder="Buscar PDF, categoria ou subcategoria..." oninput="renderizarDocs()">
+  <main id="appMain" class="container">
+    <div class="upload-pill" id="uploadPill">
+      <div class="upload-pill-top">
+        <span id="uploadPillText">Enviando para o Google Drive...</span>
+        <span id="uploadPillPct">0%</span>
       </div>
+      <div class="progress-track"><div class="progress-fill" id="uploadPillFill"></div></div>
+    </div>
+
+    <section id="tab-docs" class="tab-content active">
+      <div class="stats-row">
+        <div class="stat-pill"><div class="num" id="statTotal">0</div><div class="lbl">Arquivos</div></div>
+        <div class="stat-pill"><div class="num" id="statPending">0</div><div class="lbl">Pendentes</div></div>
+        <div class="stat-pill"><div class="num" id="statOffline">0</div><div class="lbl">No celular</div></div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-wrapper">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="Buscar PDF, categoria..." oninput="onSearchInput()">
+          <button type="button" class="clear-btn" id="clearSearchBtn" onclick="limparBusca()">✕</button>
+        </div>
+        <select class="sort-select" id="sortSelect" onchange="renderizarDocs()">
+          <option value="recent">Recentes</option>
+          <option value="name">A–Z</option>
+          <option value="version">Versão</option>
+        </select>
+      </div>
+
       <div class="chips-wrapper" id="chipsContainer"></div>
       <div class="subchips-wrapper" id="subchipsContainer" style="display:none;"></div>
       <div id="docsList"></div>
@@ -346,13 +327,13 @@
         <div class="dropzone" onclick="document.getElementById('fileInput').click()">
           <div style="font-size:34px;">📄 / 🖼️</div>
           <div class="dropzone-title" id="fileLabel">Toque para importar PDF ou Foto</div>
-          <div style="font-size:12px; color:var(--text-secondary); margin-top:4px;">Ajuste automático para leitura no celular</div>
+          <div style="font-size:12px; color:var(--text-secondary); margin-top:4px;">Funciona offline · sobe sozinho quando conectar</div>
         </div>
         <input type="file" id="fileInput" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic" style="display:none;" onchange="aoSelecionarArquivo()">
 
         <div class="form-field">
           <label>Nome do Documento</label>
-          <input type="text" id="docName" placeholder="Ex: IPVA 2026 Hilux">
+          <input type="text" id="docName" placeholder="Ex: Boleto Equatorial Dezembro">
         </div>
         <div class="form-field">
           <label>Categoria</label>
@@ -363,49 +344,37 @@
           <select id="subSelect"></select>
         </div>
 
-        <button type="button" class="btn-submit" id="saveBtn" onclick="salvarNoDrive()">Salvar no Google Drive</button>
+        <button type="button" class="btn-submit" id="saveBtn" onclick="salvarDocumento()">Salvar (Auto-Sync Drive)</button>
         <div class="status" id="uploadStatus"></div>
       </div>
     </section>
 
     <section id="tab-tools" class="tab-content">
       <div class="section-card">
-        <h3 style="margin-bottom:8px;">🏷️ Nova Categoria</h3>
-        <div class="form-field" style="margin-top:0;">
-          <input type="text" id="newCatInput" placeholder="Ex: Hilux, Pessoal, Empresa">
-        </div>
+        <h3 style="margin-bottom:8px;">🏷️ Categorias</h3>
+        <div class="form-field" style="margin-top:0;"><input type="text" id="newCatInput" placeholder="Ex: Energia, Veículos, Obra"></div>
         <button type="button" class="btn-submit" style="padding:12px;" onclick="criarCategoria()">Adicionar Categoria</button>
+        <div class="form-field"><label>Nova Subcategoria em</label><select id="parentCatSelect"></select></div>
+        <div class="form-field"><input type="text" id="newSubInput" placeholder="Ex: Faturas, Contratos"></div>
+        <button type="button" class="btn-submit" style="padding:12px; background:linear-gradient(135deg,#30d158,#0a84ff);" onclick="criarSubcategoria()">Adicionar Subcategoria</button>
+      </div>
 
-        <div class="form-field">
-          <label>Nova Subcategoria em</label>
-          <select id="parentCatSelect"></select>
-        </div>
-        <div class="form-field">
-          <input type="text" id="newSubInput" placeholder="Ex: IPVA, Seguro, Contrato">
-        </div>
-        <button type="button" class="btn-submit" style="padding:12px; background:linear-gradient(135deg,#34c759,#007aff);" onclick="criarSubcategoria()">Adicionar Subcategoria</button>
+      <div class="section-card">
+        <h3 style="margin-bottom:8px;">☁️ Sincronização & Memória</h3>
+        <button type="button" class="btn btn-primary" style="width:100%; padding:13px; margin-bottom:8px;" onclick="sincronizarTudo(true)">Sincronizar Drive + Fila Offline</button>
+        <button type="button" class="btn" style="width:100%; padding:13px;" onclick="limparCacheOffline()">Liberar memória (remover PDFs já enviados)</button>
+        <div class="status" id="syncStatus"></div>
       </div>
 
       <div class="section-card">
         <h3 style="margin-bottom:8px;">📑 Dossiê (Juntar PDFs)</h3>
-        <p style="font-size:12px; color:var(--text-secondary); margin-bottom:10px;">
-          Gera um PDF único com os PDFs do filtro atual e permite enviar no WhatsApp.
-        </p>
-        <button type="button" class="btn-submit" style="padding:12px; background:linear-gradient(135deg,#af52de,#007aff);" onclick="exportarDossiePdf()">Gerar PDF Único</button>
-      </div>
-
-      <div class="section-card">
-        <h3 style="margin-bottom:8px;">🔄 Sincronização</h3>
-        <button type="button" class="btn btn-primary" style="width:100%; padding:13px;" onclick="sincronizarDrive(true)">Atualizar Lista do Drive</button>
-        <div class="status" id="syncStatus"></div>
+        <button type="button" class="btn-submit" style="padding:12px; background:linear-gradient(135deg,#bf5af2,#0a84ff); margin-top:0;" onclick="exportarDossiePdf()">Gerar PDF Único</button>
       </div>
     </section>
   </main>
 
-  <!-- Input oculto para atualizar versão de um PDF/foto existente -->
   <input type="file" id="updateInput" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic" style="display:none;">
 
-  <!-- Visualizador Nativo -->
   <div class="viewer-modal" id="viewerModal">
     <div class="viewer-top">
       <h3 id="viewerTitle">Documento</h3>
@@ -417,12 +386,10 @@
         <button type="button" class="v-btn close" onclick="fecharViewer()">✕</button>
       </div>
     </div>
-
     <div class="viewer-body" id="viewerBody">
       <canvas id="pdfCanvas"></canvas>
       <img id="viewerImage" alt="Comprovante">
     </div>
-
     <div class="viewer-bottom" id="viewerBottom">
       <button type="button" class="v-btn" id="prevPageBtn" onclick="mudarPagina(-1)">‹ Anterior</button>
       <span id="pageInfo">Página 1 / 1</span>
@@ -430,25 +397,18 @@
     </div>
   </div>
 
-  <nav class="tab-bar" id="tabBar">
-    <button type="button" class="tab-item active" onclick="switchTab('docs', 'Comprovantes', this)">
-      <span class="ico">📁</span><span>Docs</span>
-    </button>
-    <button type="button" class="tab-item" onclick="switchTab('add', 'Importar', this)">
-      <span class="ico">➕</span><span>Importar</span>
-    </button>
-    <button type="button" class="tab-item" onclick="switchTab('tools', 'Opções', this)">
-      <span class="ico">⚙️</span><span>Opções</span>
-    </button>
+  <nav class="tab-bar">
+    <button type="button" class="tab-item active" onclick="switchTab('docs', 'Comprovantes', this)"><span class="ico">📁</span><span>Docs</span></button>
+    <button type="button" class="tab-item" onclick="switchTab('add', 'Importar', this)"><span class="ico">➕</span><span>Importar</span></button>
+    <button type="button" class="tab-item" onclick="switchTab('tools', 'Opções', this)"><span class="ico">⚙️</span><span>Opções</span></button>
   </nav>
 
   <script>
-    // 1. PREENCHA COM SEU CLIENT ID DO GOOGLE CLOUD CONSOLE
     const GOOGLE_CLIENT_ID = "644384513509-vbf6pnc3ocon15n00okg6fblkkfgjsoa.apps.googleusercontent.com";
     const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
     const FOLDER_NAME = "Comprovantes2026";
 
-    const CACHE_DOCS_KEY = "comprovantes_drive_docs_v1";
+    const CACHE_DOCS_KEY = "comprovantes_drive_docs_v2";
     const CACHE_CATS_KEY = "comprovantes_cats_v1";
     const CACHE_FOLDER_KEY = "comprovantes_folder_id_v1";
     const THEME_KEY = "comprovantes_theme_v1";
@@ -456,47 +416,119 @@
     pdfjsLib.GlobalWorkerOptions.workerSrc =
       "https://cdn.jsdelivr.net/npm/pdfjs-dist@2.16.105/build/pdf.worker.min.js";
 
-    const CORES = ["#007aff", "#ff9500", "#34c759", "#af52de", "#ff2d55", "#5856d6", "#00c7be"];
+    const CORES = ["#0a84ff", "#ff9f0a", "#30d158", "#bf5af2", "#ff375f", "#5e5ce6", "#64d2ff"];
 
     let tokenClient = null;
     let accessToken = null;
     let folderId = localStorage.getItem(CACHE_FOLDER_KEY) || null;
-
     let docs = carregarJson(CACHE_DOCS_KEY, []);
-    let categorias = carregarJson(CACHE_CATS_KEY, [
-      { nome: "Geral", cor: "#007aff", subcategorias: ["Geral"] }
-    ]);
-
+    let categorias = carregarJson(CACHE_CATS_KEY, [{ nome: "Geral", cor: "#0a84ff", subcategorias: ["Geral"] }]);
     let filtroCat = "";
     let filtroSub = "";
     let pendingUpdateDoc = null;
-
-    // Estado do visualizador
     let viewerDoc = null;
     let viewerBlob = null;
     let pdfDoc = null;
     let pageNum = 1;
     let pdfScale = 1;
     let fitMode = true;
+    let offlineIds = new Set();
 
-    function carregarJson(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        const parsed = raw ? JSON.parse(raw) : null;
-        return parsed ?? fallback;
-      } catch {
-        return fallback;
+    // ---------- IndexedDB (leve e aguenta PDFs grandes sem travar o celular) ----------
+    let dbPromise = null;
+    function abrirDB() {
+      if (dbPromise) return dbPromise;
+      dbPromise = new Promise((resolve, reject) => {
+        const req = indexedDB.open("ComprovantesDB", 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains("files")) db.createObjectStore("files", { keyPath: "id" });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      return dbPromise;
+    }
+
+    async function salvarBlobLocal(id, blob) {
+      const db = await abrirDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction("files", "readwrite");
+        tx.objectStore("files").put({ id, blob, savedAt: Date.now() });
+        tx.oncomplete = () => { offlineIds.add(id); resolve(); };
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function lerBlobLocal(id) {
+      const db = await abrirDB();
+      return new Promise((resolve) => {
+        const tx = db.transaction("files", "readonly");
+        const req = tx.objectStore("files").get(id);
+        req.onsuccess = () => resolve(req.result?.blob || null);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async function removerBlobLocal(id) {
+      const db = await abrirDB();
+      return new Promise((resolve) => {
+        const tx = db.transaction("files", "readwrite");
+        tx.objectStore("files").delete(id);
+        tx.oncomplete = () => { offlineIds.delete(id); resolve(); };
+        tx.onerror = () => resolve();
+      });
+    }
+
+    async function carregarIdsLocais() {
+      const db = await abrirDB();
+      return new Promise((resolve) => {
+        const tx = db.transaction("files", "readonly");
+        const req = tx.objectStore("files").getAllKeys();
+        req.onsuccess = () => {
+          offlineIds = new Set(req.result || []);
+          resolve(offlineIds);
+        };
+        req.onerror = () => resolve(new Set());
+      });
+    }
+
+    async function limparCacheOffline() {
+      const db = await abrirDB();
+      let removidos = 0;
+      for (const d of docs) {
+        if (!d.pendenteUpload && offlineIds.has(d.id)) {
+          await removerBlobLocal(d.id);
+          removidos++;
+        }
       }
+      renderizarDocs();
+      document.getElementById("syncStatus").textContent = `Cache liberado: ${removidos} arquivo(s) já enviados removidos do celular.`;
     }
 
-    function escapeHtml(s) {
-      return String(s ?? "")
-        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    // ---------- Utilitários ----------
+    function carregarJson(key, fallback) {
+      try { return JSON.parse(localStorage.getItem(key) || "null") ?? fallback; } catch { return fallback; }
+    }
+    function salvarMetaDocs() { localStorage.setItem(CACHE_DOCS_KEY, JSON.stringify(docs)); }
+    function escapeHtml(s) { return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+    function escapeDriveQuery(s) { return String(s ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
+
+    function atualizarStatusRede() {
+      const on = navigator.onLine;
+      document.getElementById("netDot").classList.toggle("off", !on);
+      document.getElementById("netLabel").textContent = on
+        ? (accessToken ? "Online · Drive conectado" : "Online · Toque em Conectar")
+        : "Offline · Salvando no celular";
+      document.getElementById("authBtn").textContent = accessToken ? "OK" : "Conectar";
     }
 
-    function escapeDriveQuery(s) {
-      return String(s ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    function mostrarProgresso(texto, pct, visivel = true) {
+      const pill = document.getElementById("uploadPill");
+      pill.classList.toggle("show", visivel);
+      document.getElementById("uploadPillText").textContent = texto;
+      document.getElementById("uploadPillPct").textContent = `${Math.round(pct)}%`;
+      document.getElementById("uploadPillFill").style.width = `${Math.max(0, Math.min(100, pct))}%`;
     }
 
     function aplicarTema(modo) {
@@ -504,10 +536,7 @@
       document.getElementById("themeBtn").textContent = modo === "dark" ? "☀️" : "🌙";
       localStorage.setItem(THEME_KEY, modo);
     }
-
-    function alternarTema() {
-      aplicarTema(document.body.classList.contains("theme-dark") ? "light" : "dark");
-    }
+    function alternarTema() { aplicarTema(document.body.classList.contains("theme-dark") ? "light" : "dark"); }
 
     function switchTab(tab, title, btn) {
       document.querySelectorAll(".tab-content").forEach(s => s.classList.remove("active"));
@@ -517,6 +546,13 @@
       document.getElementById("pageTitle").textContent = title;
     }
 
+    function onSearchInput() {
+      document.getElementById("clearSearchBtn").classList.toggle("show", document.getElementById("searchInput").value.length > 0);
+      renderizarDocs();
+    }
+    function limparBusca() { document.getElementById("searchInput").value = ""; onSearchInput(); }
+
+    // ---------- Google OAuth & Drive ----------
     function garantirTokenClient() {
       if (!window.google?.accounts?.oauth2) return false;
       if (!tokenClient) {
@@ -524,13 +560,10 @@
           client_id: GOOGLE_CLIENT_ID,
           scope: DRIVE_SCOPE,
           callback: async (resp) => {
-            if (resp.error) {
-              document.getElementById("authStatus").textContent = "Falha no login: " + resp.error;
-              return;
-            }
+            if (resp.error) { alert("Falha no login Google: " + resp.error); return; }
             accessToken = resp.access_token;
-            ativarApp();
-            await sincronizarDrive(false);
+            atualizarStatusRede();
+            await sincronizarTudo(false);
           }
         });
       }
@@ -538,87 +571,114 @@
     }
 
     function entrarGoogle(silencioso = false) {
-      if (!GOOGLE_CLIENT_ID.includes(".apps.googleusercontent.com")) {
-        document.getElementById("authStatus").textContent = "Configure seu GOOGLE_CLIENT_ID no código.";
-        return;
-      }
-      if (!garantirTokenClient()) {
-        setTimeout(() => entrarGoogle(silencioso), 350);
-        return;
-      }
+      if (!navigator.onLine) { alert("Você está offline. Seus PDFs continuam acessíveis localmente."); return; }
+      if (!garantirTokenClient()) { setTimeout(() => entrarGoogle(silencioso), 350); return; }
       tokenClient.requestAccessToken({ prompt: silencioso ? "none" : "" });
     }
 
-    function sairDrive() {
-      accessToken = null;
-      document.getElementById("appMain").style.display = "none";
-      document.getElementById("tabBar").classList.remove("visible");
-      document.getElementById("logoutBtn").style.display = "none";
-      document.getElementById("authGate").style.display = "block";
-    }
-
-    function ativarApp() {
-      document.getElementById("authGate").style.display = "none";
-      document.getElementById("appMain").style.display = "block";
-      document.getElementById("tabBar").classList.add("visible");
-      document.getElementById("logoutBtn").style.display = "inline-flex";
-      atualizarCategoriasUI();
-      renderizarDocs();
-    }
-
     async function driveFetch(url, options = {}) {
-      if (!accessToken) {
-        entrarGoogle(false);
-        throw new Error("Sessão Google expirada. Faça login novamente.");
-      }
-      const res = await fetch(url, {
-        ...options,
-        headers: { ...(options.headers || {}), Authorization: `Bearer ${accessToken}` }
-      });
-      if (res.status === 401) {
-        accessToken = null;
-        entrarGoogle(false);
-        throw new Error("Token expirado. Reconectando...");
-      }
+      if (!accessToken) throw new Error("Conecte sua conta Google.");
+      const res = await fetch(url, { ...options, headers: { ...(options.headers || {}), Authorization: `Bearer ${accessToken}` } });
+      if (res.status === 401) { accessToken = null; atualizarStatusRede(); throw new Error("Sessão expirada."); }
       return res;
     }
 
     async function garantirPasta() {
-      if (folderId) return folderId;
+      if (folderId) {
+        const chk = await driveFetch(`https://www.googleapis.com/drive/v3/files/${folderId}?fields=id,trashed`);
+        if (chk.ok) { const info = await chk.json(); if (!info.trashed) return folderId; }
+        folderId = null; localStorage.removeItem(CACHE_FOLDER_KEY);
+      }
       const q = `name='${escapeDriveQuery(FOLDER_NAME)}' and mimeType='application/vnd.google-apps.folder' and trashed=false`;
       const r = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id)`);
       const data = await r.json();
-      if (data.files?.[0]?.id) {
-        folderId = data.files[0].id;
-        localStorage.setItem(CACHE_FOLDER_KEY, folderId);
-        return folderId;
-      }
+      if (data.files?.[0]?.id) { folderId = data.files[0].id; localStorage.setItem(CACHE_FOLDER_KEY, folderId); return folderId; }
       const cr = await driveFetch("https://www.googleapis.com/drive/v3/files", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: FOLDER_NAME, mimeType: "application/vnd.google-apps.folder" })
       });
       const created = await cr.json();
-      folderId = created.id;
-      localStorage.setItem(CACHE_FOLDER_KEY, folderId);
+      folderId = created.id; localStorage.setItem(CACHE_FOLDER_KEY, folderId);
       return folderId;
     }
 
-    async function sincronizarDrive(mostrarMsg = true) {
+    function uploadComProgresso(url, method, form, label) {
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open(method, url, true);
+        xhr.setRequestHeader("Authorization", `Bearer ${accessToken}`);
+        xhr.upload.onprogress = (e) => {
+          if (e.lengthComputable) mostrarProgresso(label, (e.loaded / e.total) * 100, true);
+        };
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            mostrarProgresso("Concluído!", 100, true);
+            setTimeout(() => mostrarProgresso("", 0, false), 900);
+            try { resolve(JSON.parse(xhr.responseText)); } catch { resolve({}); }
+          } else {
+            mostrarProgresso("", 0, false);
+            reject(new Error(`Falha (${xhr.status}): ${xhr.responseText.slice(0, 120)}`));
+          }
+        };
+        xhr.onerror = () => { mostrarProgresso("", 0, false); reject(new Error("Erro de rede durante o upload.")); };
+        xhr.send(form);
+      });
+    }
+
+    async function enviarFilaOffline() {
+      if (!navigator.onLine || !accessToken) return 0;
+      const pendentes = docs.filter(d => d.pendenteUpload);
+      if (!pendentes.length) return 0;
+      const idPasta = await garantirPasta();
+      let enviados = 0;
+
+      for (const d of pendentes) {
+        const blob = await lerBlobLocal(d.id);
+        if (!blob) continue;
+        const ext = (d.mimeType || "").includes("pdf") ? "pdf" : "jpg";
+        const meta = {
+          name: `${d.nome}_v${d.versao || 1}.${ext}`,
+          parents: [idPasta],
+          appProperties: { titulo: d.nome, categoria: d.categoria, subcategoria: d.subcategoria, versao: String(d.versao || 1) }
+        };
+        const form = new FormData();
+        form.append("metadata", new Blob([JSON.stringify(meta)], { type: "application/json" }));
+        form.append("file", blob, meta.name);
+
+        const created = await uploadComProgresso(
+          "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType,modifiedTime,appProperties",
+          "POST", form, `Enviando ${d.nome}...`
+        );
+
+        const oldId = d.id;
+        d.id = created.id || d.id;
+        d.pendenteUpload = false;
+        d.atualizadoEm = created.modifiedTime || new Date().toISOString();
+        if (d.id !== oldId) {
+          await salvarBlobLocal(d.id, blob);
+          await removerBlobLocal(oldId);
+        }
+        salvarMetaDocs();
+        enviados++;
+      }
+      return enviados;
+    }
+
+    async function sincronizarTudo(mostrarMsg = true) {
       const status = document.getElementById("syncStatus");
+      if (!navigator.onLine) { if (mostrarMsg) status.textContent = "Sem internet. Exibindo arquivos offline."; return; }
+      if (!accessToken) { entrarGoogle(false); return; }
+
       try {
-        if (mostrarMsg) status.textContent = "Sincronizando...";
+        if (mostrarMsg) { status.className = "status"; status.textContent = "Sincronizando fila e Drive..."; }
+        const enviados = await enviarFilaOffline();
         const idPasta = await garantirPasta();
         const q = `'${idPasta}' in parents and trashed=false`;
-        const params = new URLSearchParams({
-          q,
-          fields: "files(id,name,mimeType,modifiedTime,appProperties)",
-          pageSize: "500"
-        });
+        const params = new URLSearchParams({ q, fields: "files(id,name,mimeType,modifiedTime,appProperties)", pageSize: "500" });
         const r = await driveFetch(`https://www.googleapis.com/drive/v3/files?${params}`);
         const data = await r.json();
 
-        docs = (data.files || []).map(f => ({
+        const remotos = (data.files || []).map(f => ({
           id: f.id,
           nome: (f.appProperties?.titulo || f.name || "Documento").replace(/\.pdf$/i, ""),
           arquivoNome: f.name || "documento.pdf",
@@ -626,102 +686,70 @@
           categoria: f.appProperties?.categoria || "Geral",
           subcategoria: f.appProperties?.subcategoria || "Geral",
           versao: Number(f.appProperties?.versao || 1),
-          atualizadoEm: f.modifiedTime || new Date().toISOString()
+          atualizadoEm: f.modifiedTime || new Date().toISOString(),
+          pendenteUpload: false
         }));
 
-        localStorage.setItem(CACHE_DOCS_KEY, JSON.stringify(docs));
+        const aindaPendentes = docs.filter(d => d.pendenteUpload);
+        docs = [...aindaPendentes, ...remotos];
+        salvarMetaDocs();
         renderizarDocs();
-        if (mostrarMsg) status.textContent = `Sincronizado (${docs.length} itens).`;
+        if (mostrarMsg) status.textContent = `Sincronizado (${remotos.length} no Drive, ${enviados} enviados agora).`;
       } catch (e) {
         if (mostrarMsg) { status.textContent = e.message; status.className = "status err"; }
       }
     }
 
+    // ---------- Categorias ----------
     function atualizarCategoriasUI() {
       localStorage.setItem(CACHE_CATS_KEY, JSON.stringify(categorias));
       const chips = document.getElementById("chipsContainer");
       chips.innerHTML = "";
       const todos = document.createElement("button");
-      todos.type = "button";
-      todos.className = "chip" + (filtroCat === "" ? " active" : "");
-      todos.textContent = "Todos";
-      todos.onclick = () => selecionarCategoria("");
-      chips.appendChild(todos);
-
+      todos.type = "button"; todos.className = "chip" + (filtroCat === "" ? " active" : ""); todos.textContent = "Todos";
+      todos.onclick = () => selecionarCategoria(""); chips.appendChild(todos);
       categorias.forEach(c => {
         const b = document.createElement("button");
-        b.type = "button";
-        b.className = "chip" + (filtroCat === c.nome ? " active" : "");
-        b.textContent = c.nome;
-        b.onclick = () => selecionarCategoria(c.nome);
-        chips.appendChild(b);
+        b.type = "button"; b.className = "chip" + (filtroCat === c.nome ? " active" : ""); b.textContent = c.nome;
+        b.onclick = () => selecionarCategoria(c.nome); chips.appendChild(b);
       });
-
       const catSel = document.getElementById("catSelect");
       const parentSel = document.getElementById("parentCatSelect");
-      catSel.innerHTML = "";
-      parentSel.innerHTML = "";
-      categorias.forEach(c => {
-        catSel.add(new Option(c.nome, c.nome));
-        parentSel.add(new Option(c.nome, c.nome));
-      });
+      catSel.innerHTML = ""; parentSel.innerHTML = "";
+      categorias.forEach(c => { catSel.add(new Option(c.nome, c.nome)); parentSel.add(new Option(c.nome, c.nome)); });
       atualizarSubSelect();
     }
-
     function atualizarSubSelect() {
-      const catNome = document.getElementById("catSelect").value;
-      const cat = categorias.find(c => c.nome === catNome);
-      const subSel = document.getElementById("subSelect");
-      subSel.innerHTML = "";
+      const cat = categorias.find(c => c.nome === document.getElementById("catSelect").value);
+      const subSel = document.getElementById("subSelect"); subSel.innerHTML = "";
       (cat?.subcategorias || ["Geral"]).forEach(s => subSel.add(new Option(s, s)));
     }
-
     function criarCategoria() {
       const nome = document.getElementById("newCatInput").value.trim();
       if (!nome || categorias.some(c => c.nome.toLowerCase() === nome.toLowerCase())) return;
       categorias.push({ nome, cor: CORES[categorias.length % CORES.length], subcategorias: ["Geral"] });
       document.getElementById("newCatInput").value = "";
-      atualizarCategoriasUI();
+      atualizarCategoriasUI(); renderizarDocs();
     }
-
     function criarSubcategoria() {
-      const parent = document.getElementById("parentCatSelect").value;
+      const cat = categorias.find(c => c.nome === document.getElementById("parentCatSelect").value);
       const sub = document.getElementById("newSubInput").value.trim();
-      const cat = categorias.find(c => c.nome === parent);
       if (!cat || !sub) return;
       cat.subcategorias = cat.subcategorias || ["Geral"];
       if (!cat.subcategorias.includes(sub)) cat.subcategorias.push(sub);
       document.getElementById("newSubInput").value = "";
       atualizarCategoriasUI();
     }
-
     function selecionarCategoria(catNome) {
-      filtroCat = catNome;
-      filtroSub = "";
-      atualizarCategoriasUI();
+      filtroCat = catNome; filtroSub = ""; atualizarCategoriasUI();
       const subBox = document.getElementById("subchipsContainer");
-      if (!catNome) {
-        subBox.style.display = "none";
-      } else {
-        const cat = categorias.find(c => c.nome === catNome);
-        subBox.innerHTML = "";
-        const all = document.createElement("button");
-        all.type = "button";
-        all.className = "subchip active";
-        all.textContent = "Todas";
-        all.onclick = () => { filtroSub = ""; renderizarDocs(); };
-        subBox.appendChild(all);
+      if (!catNome) { subBox.style.display = "none"; } else {
+        const cat = categorias.find(c => c.nome === catNome); subBox.innerHTML = "";
+        const all = document.createElement("button"); all.type = "button"; all.className = "subchip active"; all.textContent = "Todas";
+        all.onclick = () => { filtroSub = ""; renderizarDocs(); }; subBox.appendChild(all);
         (cat?.subcategorias || ["Geral"]).forEach(s => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "subchip";
-          b.textContent = s;
-          b.onclick = () => {
-            subBox.querySelectorAll(".subchip").forEach(x => x.classList.remove("active"));
-            b.classList.add("active");
-            filtroSub = s;
-            renderizarDocs();
-          };
+          const b = document.createElement("button"); b.type = "button"; b.className = "subchip"; b.textContent = s;
+          b.onclick = () => { subBox.querySelectorAll(".subchip").forEach(x => x.classList.remove("active")); b.classList.add("active"); filtroSub = s; renderizarDocs(); };
           subBox.appendChild(b);
         });
         subBox.style.display = "flex";
@@ -729,15 +757,15 @@
       renderizarDocs();
     }
 
+    // ---------- Importação Offline-First ----------
     function aoSelecionarArquivo() {
       const f = document.getElementById("fileInput").files[0];
       if (!f) return;
       document.getElementById("fileLabel").textContent = f.name;
-      const nameInput = document.getElementById("docName");
-      if (!nameInput.value.trim()) nameInput.value = f.name.replace(/\.[^.]+$/, "");
+      if (!document.getElementById("docName").value.trim()) document.getElementById("docName").value = f.name.replace(/\.[^.]+$/, "");
     }
 
-    async function salvarNoDrive() {
+    async function salvarDocumento() {
       const file = document.getElementById("fileInput").files[0];
       const titulo = document.getElementById("docName").value.trim();
       const categoria = document.getElementById("catSelect").value || "Geral";
@@ -748,108 +776,68 @@
       if (!file) return alert("Escolha um PDF ou foto.");
       if (!titulo) return alert("Informe o nome do documento.");
 
-      btn.disabled = true;
-      status.className = "status";
-      status.textContent = "Enviando para o Google Drive...";
-
+      btn.disabled = true; status.className = "status";
       try {
-        const idPasta = await garantirPasta();
-        const ext = file.type === "application/pdf" ? "pdf" : (file.name.split(".").pop() || "jpg");
-        const meta = {
-          name: `${titulo}_v1.${ext}`,
-          parents: [idPasta],
-          appProperties: { titulo, categoria, subcategoria, versao: "1" }
+        const tempId = "local_" + Date.now();
+        const novoDoc = {
+          id: tempId, nome: titulo, arquivoNome: file.name,
+          mimeType: file.type || "application/pdf",
+          categoria, subcategoria, versao: 1,
+          atualizadoEm: new Date().toISOString(), pendenteUpload: true
         };
-        const form = new FormData();
-        form.append("metadata", new Blob([JSON.stringify(meta)], { type: "application/json" }));
-        form.append("file", file);
-
-        const r = await driveFetch(
-          "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType,modifiedTime,appProperties",
-          { method: "POST", body: form }
-        );
-        if (!r.ok) throw new Error("Falha no upload para o Drive.");
+        await salvarBlobLocal(tempId, file);
+        docs.unshift(novoDoc);
+        salvarMetaDocs();
 
         document.getElementById("fileInput").value = "";
         document.getElementById("docName").value = "";
         document.getElementById("fileLabel").textContent = "Toque para importar PDF ou Foto";
-        status.textContent = "Salvo com sucesso.";
-        await sincronizarDrive(false);
+        renderizarDocs();
         switchTab("docs", "Comprovantes", document.querySelector(".tab-item"));
+
+        if (navigator.onLine && accessToken) {
+          await enviarFilaOffline();
+          renderizarDocs();
+          status.textContent = "Salvo offline e enviado ao Google Drive.";
+        } else {
+          status.textContent = "Salvo offline no celular. Será enviado quando houver internet.";
+        }
       } catch (e) {
-        status.textContent = e.message;
-        status.className = "status err";
+        status.textContent = e.message; status.className = "status err";
       } finally {
         btn.disabled = false;
       }
     }
 
-    function prepararAtualizacao(doc) {
-      pendingUpdateDoc = doc;
-      const inp = document.getElementById("updateInput");
-      inp.value = "";
-      inp.click();
-    }
-
-    document.getElementById("updateInput").addEventListener("change", async (e) => {
-      const file = e.target.files[0];
-      const doc = pendingUpdateDoc;
-      pendingUpdateDoc = null;
-      if (!file || !doc) return;
-
-      try {
-        const novaVersao = (doc.versao || 1) + 1;
-        const ext = file.type === "application/pdf" ? "pdf" : (file.name.split(".").pop() || "jpg");
-        const meta = {
-          name: `${doc.nome}_v${novaVersao}.${ext}`,
-          appProperties: {
-            titulo: doc.nome,
-            categoria: doc.categoria,
-            subcategoria: doc.subcategoria,
-            versao: String(novaVersao)
-          }
-        };
-        const form = new FormData();
-        form.append("metadata", new Blob([JSON.stringify(meta)], { type: "application/json" }));
-        form.append("file", file);
-
-        const r = await driveFetch(
-          `https://www.googleapis.com/upload/drive/v3/files/${doc.id}?uploadType=multipart`,
-          { method: "PATCH", body: form }
-        );
-        if (!r.ok) throw new Error("Não foi possível atualizar o arquivo.");
-
-        await sincronizarDrive(false);
-        alert(`Atualizado para v${novaVersao}.`);
-      } catch (err) {
-        alert(err.message);
-      }
-    });
-
-    function corCategoria(nome) {
-      return categorias.find(c => c.nome.toLowerCase() === (nome || "").toLowerCase())?.cor || "#007aff";
-    }
+    // ---------- Render & Visualizador ----------
+    function corCategoria(nome) { return categorias.find(c => c.nome.toLowerCase() === (nome || "").toLowerCase())?.cor || "#0a84ff"; }
 
     function renderizarDocs() {
+      document.getElementById("statTotal").textContent = String(docs.length);
+      document.getElementById("statPending").textContent = String(docs.filter(d => d.pendenteUpload).length);
+      document.getElementById("statOffline").textContent = String(offlineIds.size);
+
       const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      const sort = document.getElementById("sortSelect").value;
       const box = document.getElementById("docsList");
 
-      const lista = docs.filter(d => {
+      let lista = docs.filter(d => {
         if (filtroCat && d.categoria !== filtroCat) return false;
         if (filtroSub && d.subcategoria !== filtroSub) return false;
         if (!q) return true;
         return [d.nome, d.categoria, d.subcategoria].some(v => (v || "").toLowerCase().includes(q));
       });
+      if (sort === "name") lista.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+      else if (sort === "version") lista.sort((a, b) => (b.versao || 1) - (a.versao || 1));
+      else lista.sort((a, b) => new Date(b.atualizadoEm) - new Date(a.atualizadoEm));
 
-      if (!lista.length) {
-        box.innerHTML = `<div class="empty">Nenhum documento encontrado.</div>`;
-        return;
-      }
+      if (!lista.length) { box.innerHTML = `<div class="empty">Nenhum documento encontrado.</div>`; return; }
 
       box.innerHTML = "";
       lista.forEach(doc => {
         const cor = corCategoria(doc.categoria);
         const isPdf = (doc.mimeType || "").includes("pdf");
+        const temLocal = offlineIds.has(doc.id);
         const card = document.createElement("div");
         card.className = "card";
         card.innerHTML = `
@@ -862,70 +850,66 @@
               <div class="badges">
                 <span class="badge" style="background:${escapeHtml(cor)};">${escapeHtml(doc.categoria)}</span>
                 <span class="badge sub">${escapeHtml(doc.subcategoria)}</span>
+                ${doc.pendenteUpload ? '<span class="badge pending">⏳ Pendente</span>' : (temLocal ? '<span class="badge local">📱 Offline</span>' : '')}
               </div>
             </div>
           </div>
           <div class="card-actions"></div>
         `;
-
         const actions = card.querySelector(".card-actions");
-        const bOpen = mkBtn("Ler", "btn primary", () => abrirViewer(doc));
-        const bWa = mkBtn("WhatsApp", "btn whatsapp", () => enviarWhatsApp(doc));
-        const bUp = mkBtn("Atualizar", "btn", () => prepararAtualizacao(doc));
-        const bDel = mkBtn("🗑️", "btn danger", () => excluirDoc(doc));
-        actions.append(bOpen, bWa, bUp, bDel);
+        actions.append(
+          mkBtn("Ler", "btn primary", () => abrirViewer(doc)),
+          mkBtn("WhatsApp", "btn whatsapp", () => enviarWhatsApp(doc)),
+          mkBtn("Atualizar", "btn", () => prepararAtualizacao(doc)),
+          mkBtn("🗑️", "btn danger", () => excluirDoc(doc))
+        );
         box.appendChild(card);
       });
     }
 
     function mkBtn(txt, cls, fn) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = cls;
-      b.textContent = txt;
-      b.onclick = fn;
-      return b;
+      const b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = txt; b.onclick = fn; return b;
     }
 
-    async function baixarBlobDrive(doc) {
-      const r = await driveFetch(`https://www.googleapis.com/drive/v3/files/${doc.id}?alt=media`, {
-        cache: "no-store"
-      });
+    async function obterBlobDoc(doc) {
+      const local = await lerBlobLocal(doc.id);
+      if (local) return local;
+      if (!navigator.onLine) throw new Error("Sem internet e este arquivo ainda não foi salvo offline.");
+      if (!accessToken) throw new Error("Conecte sua conta Google para baixar este PDF.");
+      const r = await driveFetch(`https://www.googleapis.com/drive/v3/files/${doc.id}?alt=media`, { cache: "no-store" });
       if (!r.ok) throw new Error("Falha ao baixar arquivo do Drive.");
-      return r.blob();
+      const blob = await r.blob();
+      await salvarBlobLocal(doc.id, blob); // cache automático para abrir offline depois
+      renderizarDocs();
+      return blob;
     }
+
+    function prepararAtualizacao(doc) { pendingUpdateDoc = doc; const inp = document.getElementById("updateInput"); inp.value = ""; inp.click(); }
+    document.getElementById("updateInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0]; const doc = pendingUpdateDoc; pendingUpdateDoc = null;
+      if (!file || !doc) return;
+      await salvarBlobLocal(doc.id, file);
+      doc.versao = (doc.versao || 1) + 1; doc.atualizadoEm = new Date().toISOString(); doc.pendenteUpload = !doc.id.startsWith("local_") ? true : doc.pendenteUpload;
+      salvarMetaDocs(); renderizarDocs();
+      if (navigator.onLine && accessToken) await sincronizarTudo(false);
+    });
 
     async function abrirViewer(doc) {
       try {
-        viewerDoc = doc;
-        viewerBlob = await baixarBlobDrive(doc);
+        viewerDoc = doc; viewerBlob = await obterBlobDoc(doc);
         document.getElementById("viewerTitle").textContent = doc.nome;
         document.getElementById("viewerModal").classList.add("open");
-
-        const canvas = document.getElementById("pdfCanvas");
-        const img = document.getElementById("viewerImage");
-        const bottom = document.getElementById("viewerBottom");
-
+        const canvas = document.getElementById("pdfCanvas"), img = document.getElementById("viewerImage"), bottom = document.getElementById("viewerBottom");
         if ((doc.mimeType || "").includes("pdf")) {
-          img.style.display = "none";
-          canvas.style.display = "block";
-          bottom.style.display = "flex";
+          img.style.display = "none"; canvas.style.display = "block"; bottom.style.display = "flex";
           const url = URL.createObjectURL(viewerBlob);
-          pdfDoc = await pdfjsLib.getDocument(url).promise;
-          URL.revokeObjectURL(url);
-          pageNum = 1;
-          fitMode = true;
-          await renderPdf();
+          pdfDoc = await pdfjsLib.getDocument(url).promise; URL.revokeObjectURL(url);
+          pageNum = 1; fitMode = true; await renderPdf();
         } else {
-          pdfDoc = null;
-          canvas.style.display = "none";
-          bottom.style.display = "none";
-          img.style.display = "block";
-          img.src = URL.createObjectURL(viewerBlob);
+          pdfDoc = null; canvas.style.display = "none"; bottom.style.display = "none";
+          img.style.display = "block"; img.src = URL.createObjectURL(viewerBlob);
         }
-      } catch (e) {
-        alert(e.message);
-      }
+      } catch (e) { alert(e.message); }
     }
 
     async function renderPdf() {
@@ -933,105 +917,58 @@
       const page = await pdfDoc.getPage(pageNum);
       const body = document.getElementById("viewerBody");
       const baseVp = page.getViewport({ scale: 1 });
-      const availWidth = Math.max(280, body.clientWidth - 24);
-
-      if (fitMode) pdfScale = availWidth / baseVp.width;
-
+      if (fitMode) pdfScale = Math.max(280, body.clientWidth - 24) / baseVp.width;
       const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
       const vp = page.getViewport({ scale: pdfScale });
-      const canvas = document.getElementById("pdfCanvas");
-      const ctx = canvas.getContext("2d");
-
-      canvas.width = Math.floor(vp.width * dpr);
-      canvas.height = Math.floor(vp.height * dpr);
-      canvas.style.width = `${Math.floor(vp.width)}px`;
-      canvas.style.height = `${Math.floor(vp.height)}px`;
-
+      const canvas = document.getElementById("pdfCanvas"), ctx = canvas.getContext("2d");
+      canvas.width = Math.floor(vp.width * dpr); canvas.height = Math.floor(vp.height * dpr);
+      canvas.style.width = `${Math.floor(vp.width)}px`; canvas.style.height = `${Math.floor(vp.height)}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       await page.render({ canvasContext: ctx, viewport: vp }).promise;
-
       document.getElementById("pageInfo").textContent = `Página ${pageNum} / ${pdfDoc.numPages}`;
       document.getElementById("prevPageBtn").disabled = pageNum <= 1;
       document.getElementById("nextPageBtn").disabled = pageNum >= pdfDoc.numPages;
     }
 
-    async function mudarPagina(delta) {
-      if (!pdfDoc) return;
-      const next = pageNum + delta;
-      if (next < 1 || next > pdfDoc.numPages) return;
-      pageNum = next;
-      await renderPdf();
-    }
-
-    async function fitToWidth() {
-      fitMode = true;
-      await renderPdf();
-    }
-
-    async function zoomViewer(delta) {
-      fitMode = false;
-      pdfScale = Math.max(0.5, Math.min(3.0, pdfScale + delta));
-      await renderPdf();
-    }
-
-    function fecharViewer() {
-      document.getElementById("viewerModal").classList.remove("open");
-      const img = document.getElementById("viewerImage");
-      if (img.src.startsWith("blob:")) URL.revokeObjectURL(img.src);
-      img.src = "";
-      viewerBlob = null;
-      viewerDoc = null;
-      pdfDoc = null;
-    }
+    async function mudarPagina(delta) { if (!pdfDoc) return; const next = pageNum + delta; if (next < 1 || next > pdfDoc.numPages) return; pageNum = next; await renderPdf(); }
+    async function fitToWidth() { fitMode = true; await renderPdf(); }
+    async function zoomViewer(delta) { fitMode = false; pdfScale = Math.max(0.5, Math.min(3.0, pdfScale + delta)); await renderPdf(); }
+    function fecharViewer() { document.getElementById("viewerModal").classList.remove("open"); const img = document.getElementById("viewerImage"); if (img.src.startsWith("blob:")) URL.revokeObjectURL(img.src); img.src = ""; viewerBlob = null; viewerDoc = null; pdfDoc = null; }
 
     async function enviarWhatsApp(doc) {
       if (!doc) return;
       try {
-        const blob = (viewerDoc?.id === doc.id && viewerBlob) ? viewerBlob : await baixarBlobDrive(doc);
+        const blob = (viewerDoc?.id === doc.id && viewerBlob) ? viewerBlob : await obterBlobDoc(doc);
         const isPdf = (doc.mimeType || "").includes("pdf");
         const nomeArq = `${doc.nome}.${isPdf ? "pdf" : "jpg"}`;
         const file = new File([blob], nomeArq, { type: blob.type || (isPdf ? "application/pdf" : "image/jpeg") });
-
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            title: doc.nome,
-            text: `${doc.nome} (${doc.categoria} / ${doc.subcategoria})`,
-            files: [file]
-          });
-          return;
+          await navigator.share({ title: doc.nome, text: `${doc.nome} (${doc.categoria})`, files: [file] }); return;
         }
-
-        // Fallback quando o navegador não permite compartilhar arquivo direto
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = nomeArq;
-        a.click();
+        const url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = nomeArq; a.click();
         setTimeout(() => URL.revokeObjectURL(url), 2000);
-
-        const msg = encodeURIComponent(`Segue o comprovante: ${doc.nome} (v${doc.versao}).`);
-        window.open(`https://wa.me/?text=${msg}`, "_blank", "noopener,noreferrer");
-      } catch (e) {
-        if (e.name !== "AbortError") alert("Erro ao enviar para o WhatsApp: " + e.message);
-      }
+        window.open(`https://wa.me/?text=${encodeURIComponent(`Segue o comprovante: ${doc.nome}.`)}`, "_blank", "noopener,noreferrer");
+      } catch (e) { if (e.name !== "AbortError") alert(e.message); }
     }
 
     async function excluirDoc(doc) {
-      if (!confirm(`Mover "${doc.nome}" para a lixeira do Google Drive?`)) return;
-      await driveFetch(`https://www.googleapis.com/drive/v3/files/${doc.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ trashed: true })
-      });
-      await sincronizarDrive(false);
+      if (!confirm(`Excluir "${doc.nome}"?`)) return;
+      await removerBlobLocal(doc.id);
+      docs = docs.filter(d => d.id !== doc.id);
+      salvarMetaDocs(); renderizarDocs();
+      if (!doc.pendenteUpload && navigator.onLine && accessToken) {
+        await driveFetch(`https://www.googleapis.com/drive/v3/files/${doc.id}`, {
+          method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trashed: true })
+        });
+      }
     }
 
     async function exportarDossiePdf() {
       const pdfs = docs.filter(d => (d.mimeType || "").includes("pdf"));
-      if (!pdfs.length) return alert("Nenhum PDF na lista atual.");
+      if (!pdfs.length) return alert("Nenhum PDF na lista.");
       const merged = await PDFLib.PDFDocument.create();
       for (const d of pdfs) {
-        const blob = await baixarBlobDrive(d);
+        const blob = await obterBlobDoc(d);
         const src = await PDFLib.PDFDocument.load(await blob.arrayBuffer());
         const pages = await merged.copyPages(src, src.getPageIndices());
         pages.forEach(p => merged.addPage(p));
@@ -1039,30 +976,22 @@
       const out = await merged.save();
       const blob = new Blob([out], { type: "application/pdf" });
       const file = new File([blob], "dossie-comprovantes.pdf", { type: "application/pdf" });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ title: "Dossiê de Comprovantes", files: [file] });
-      } else {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "dossie-comprovantes.pdf";
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 2000);
-      }
+      if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ title: "Dossiê", files: [file] });
+      else { const url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = "dossie-comprovantes.pdf"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 2000); }
     }
 
-    window.addEventListener("resize", () => {
-      if (pdfDoc && fitMode) renderPdf();
-    });
+    window.addEventListener("online", () => { atualizarStatusRede(); if (accessToken) sincronizarTudo(false); });
+    window.addEventListener("offline", atualizarStatusRede);
+    window.addEventListener("resize", () => { if (pdfDoc && fitMode) renderPdf(); });
 
-    (function init() {
+    (async function init() {
       const savedTheme = localStorage.getItem(THEME_KEY);
-      if (savedTheme === "dark" || savedTheme === "light") {
-        aplicarTema(savedTheme);
-      } else {
-        const h = new Date().getHours();
-        aplicarTema(h >= 6 && h < 18 ? "light" : "dark");
-      }
+      if (savedTheme === "dark" || savedTheme === "light") aplicarTema(savedTheme);
+      else { const h = new Date().getHours(); aplicarTema(h >= 6 && h < 18 ? "light" : "dark"); }
+      await carregarIdsLocais();
+      atualizarCategoriasUI();
+      atualizarStatusRede();
+      renderizarDocs();
     })();
   </script>
 </body>
