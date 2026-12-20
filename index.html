@@ -7,10 +7,12 @@
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="logo.jpg">
   <link rel="icon" type="image/jpeg" href="logo.jpg">
-  
+
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  
+
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@2.16.105/build/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
@@ -19,41 +21,30 @@
     :root {
       --primary: #007aff;
       --primary-gradient: linear-gradient(135deg, #007aff 0%, #5856d6 100%);
-      --accent-green: #34c759;
+      --accent-green: #25d366;
       --accent-purple: #af52de;
       --danger: #ff3b30;
-      
+
       --bg: #f2f2f7;
-      --card-bg: rgba(255, 255, 255, 0.82);
+      --card-bg: rgba(255, 255, 255, 0.86);
       --card-solid: #ffffff;
       --text: #000000;
-      --text-secondary: #8e8e93;
-      --border: rgba(60, 60, 67, 0.12);
-      --glass-blur: blur(25px) saturate(180%);
-      --shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
-      --search-bg: rgba(118, 118, 128, 0.12);
+      --text-secondary: #6e6e73;
+      --border: rgba(60, 60, 67, 0.14);
+      --glass-blur: blur(22px) saturate(180%);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.06);
+      --search-bg: rgba(118, 118, 128, 0.13);
     }
 
     body.theme-dark {
-      --bg: #000000 !important;
-      --card-bg: rgba(28, 28, 30, 0.78) !important;
-      --card-solid: #1c1c1e !important;
-      --text: #ffffff !important;
-      --text-secondary: #98989d !important;
-      --border: rgba(255, 255, 255, 0.15) !important;
-      --shadow: 0 10px 30px rgba(0, 0, 0, 0.4) !important;
-      --search-bg: rgba(118, 118, 128, 0.24) !important;
-    }
-
-    body.theme-light {
-      --bg: #f2f2f7 !important;
-      --card-bg: rgba(255, 255, 255, 0.82) !important;
-      --card-solid: #ffffff !important;
-      --text: #000000 !important;
-      --text-secondary: #8e8e93 !important;
-      --border: rgba(60, 60, 67, 0.12) !important;
-      --shadow: 0 10px 30px rgba(0, 0, 0, 0.05) !important;
-      --search-bg: rgba(118, 118, 128, 0.12) !important;
+      --bg: #000000;
+      --card-bg: rgba(28, 28, 30, 0.84);
+      --card-solid: #1c1c1e;
+      --text: #ffffff;
+      --text-secondary: #98989d;
+      --border: rgba(255, 255, 255, 0.16);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      --search-bg: rgba(118, 118, 128, 0.24);
     }
 
     * {
@@ -65,915 +56,1014 @@
     }
 
     body {
-      background-color: var(--bg);
+      background: var(--bg);
       color: var(--text);
-      padding-top: max(env(safe-area-inset-top), 24px);
-      padding-bottom: calc(env(safe-area-inset-bottom) + 95px);
-      min-height: 100vh;
+      padding-top: max(env(safe-area-inset-top), 18px);
+      padding-bottom: calc(env(safe-area-inset-bottom) + 98px);
+      min-height: 100dvh;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
-      transition: background-color 0.3s ease, color 0.3s ease;
-    }
-
-    .container {
-      padding: 0 20px;
-      max-width: 440px;
-      margin: 0 auto;
     }
 
     header {
-      padding: 12px 20px 16px;
+      padding: 10px 20px 14px;
+      max-width: 480px;
+      margin: 0 auto;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
     }
 
     header h1 {
-      font-size: 32px;
+      font-size: 30px;
       font-weight: 800;
-      letter-spacing: -0.8px;
+      letter-spacing: -0.7px;
     }
 
-    .theme-toggle-btn {
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+
+    .icon-btn {
       background: var(--card-bg);
       backdrop-filter: var(--glass-blur);
       -webkit-backdrop-filter: var(--glass-blur);
       border: 0.5px solid var(--border);
-      width: 40px;
+      min-width: 40px;
       height: 40px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 18px;
+      padding: 0 12px;
+      border-radius: 999px;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
       cursor: pointer;
       box-shadow: var(--shadow);
     }
 
-    .tab-content {
-      display: none;
-      animation: iosSpring 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.1);
-    }
-
-    .tab-content.active {
-      display: block;
-    }
-
-    @keyframes iosSpring {
-      from { opacity: 0; transform: scale(0.95) translateY(12px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-
-    .search-wrapper {
-      position: relative;
-      margin-bottom: 14px;
-    }
-
-    .search-wrapper input {
-      width: 100%;
-      padding: 14px 16px 14px 44px;
-      background: var(--search-bg);
-      border: none;
-      border-radius: 16px;
-      font-size: 17px;
-      outline: none;
-      color: var(--text);
-    }
-
-    .search-wrapper .search-icon {
-      position: absolute;
-      left: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 18px;
-      opacity: 0.4;
-    }
-
-    .chips-wrapper {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 10px;
-      margin-bottom: 6px;
-      scrollbar-width: none;
-    }
-    .chips-wrapper::-webkit-scrollbar { display: none; }
-
-    .subchips-wrapper {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 12px;
-      margin-bottom: 12px;
-      scrollbar-width: none;
-    }
-    .subchips-wrapper::-webkit-scrollbar { display: none; }
-
-    .chip {
-      background: var(--card-solid);
-      padding: 8px 16px;
-      border-radius: 20px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      border: 0.5px solid var(--border);
-      white-space: nowrap;
-      transition: all 0.2s;
-    }
-
-    .chip.active {
-      background: var(--primary-gradient);
-      color: white;
-      border-color: transparent;
-      box-shadow: 0 4px 12px rgba(0, 122, 255, 0.3);
-    }
-
-    .subchip {
-      background: rgba(118, 118, 128, 0.12);
-      padding: 6px 12px;
-      border-radius: 14px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      border: none;
-      white-space: nowrap;
-      transition: all 0.2s;
-    }
-
-    .subchip.active {
-      background: var(--text);
-      color: var(--bg);
-    }
-
-    .card {
-      background: var(--card-bg);
-      backdrop-filter: var(--glass-blur);
-      -webkit-backdrop-filter: var(--glass-blur);
-      border-radius: 22px;
-      padding: 16px;
-      margin-bottom: 14px;
-      border: 0.5px solid var(--border);
-      box-shadow: var(--shadow);
-      transition: transform 0.2s ease;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .card:active {
-      transform: scale(0.98);
-    }
-
-    .card-stripe {
-      position: absolute;
-      top: 0; left: 0; bottom: 0;
-      width: 6px;
-    }
-
-    .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
-
-    .card-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      overflow: hidden;
-      padding-left: 6px;
-    }
-
-    .card-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      background: var(--primary-gradient);
-      color: white;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      flex-shrink: 0;
-      box-shadow: 0 4px 12px rgba(0, 122, 255, 0.25);
-    }
-
-    .card-meta h3 {
-      font-size: 17px;
-      font-weight: 700;
-      letter-spacing: -0.4px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 160px;
-    }
-
-    .card-meta p {
-      font-size: 11px;
-      color: var(--text-secondary);
-      margin-top: 2px;
-    }
-
-    .badges-row {
-      display: flex;
-      gap: 6px;
-      margin-top: 4px;
-    }
-
-    .cat-badge {
-      display: inline-block;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 10px;
-      color: white;
-      text-transform: uppercase;
-    }
-
-    .subcat-badge {
-      display: inline-block;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 10px;
-      background: rgba(118, 118, 128, 0.18);
-      color: var(--text);
-      text-transform: uppercase;
-    }
-
-    .card-actions-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr auto;
-      gap: 8px;
-    }
-
-    .btn-action {
-      background: rgba(118, 118, 128, 0.12);
-      color: var(--text);
-      border: none;
-      padding: 10px;
-      border-radius: 12px;
-      font-weight: 600;
-      font-size: 13px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .btn-action.primary {
-      background: var(--primary-gradient);
-      color: white;
-    }
-
-    .btn-action.whatsapp {
-      background: rgba(52, 199, 89, 0.15);
-      color: var(--accent-green);
-    }
-
-    .btn-action.danger {
-      background: rgba(255, 59, 48, 0.12);
-      color: var(--danger);
-      padding: 10px 14px;
-    }
+    .container { max-width: 480px; margin: 0 auto; padding: 0 18px; }
 
     .section-card {
       background: var(--card-bg);
       backdrop-filter: var(--glass-blur);
       -webkit-backdrop-filter: var(--glass-blur);
-      border-radius: 24px;
-      padding: 20px;
+      border-radius: 22px;
+      padding: 18px;
       border: 0.5px solid var(--border);
       box-shadow: var(--shadow);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
-    .dropzone {
-      border: 2px dashed rgba(0, 122, 255, 0.4);
-      background: rgba(0, 122, 255, 0.04);
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .search-wrapper { position: relative; margin-bottom: 12px; }
+    .search-wrapper input {
+      width: 100%;
+      padding: 13px 16px 13px 42px;
+      background: var(--search-bg);
+      border: none;
+      border-radius: 16px;
+      font-size: 16px;
+      color: var(--text);
+      outline: none;
+    }
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      opacity: 0.5;
+    }
+
+    .chips-wrapper, .subchips-wrapper {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .chips-wrapper::-webkit-scrollbar, .subchips-wrapper::-webkit-scrollbar { display: none; }
+
+    .chip {
+      background: var(--card-solid);
+      color: var(--text-secondary);
+      border: 0.5px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--primary-gradient); color: #fff; border-color: transparent; }
+
+    .subchip {
+      background: var(--search-bg);
+      color: var(--text-secondary);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .subchip.active { background: var(--text); color: var(--bg); }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
       border-radius: 20px;
-      padding: 28px 16px;
+      padding: 15px;
+      margin-bottom: 12px;
+      border: 0.5px solid var(--border);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-stripe { position: absolute; left: 0; top: 0; bottom: 0; width: 6px; }
+    .card-top { display: flex; gap: 12px; align-items: center; padding-left: 6px; margin-bottom: 12px; }
+    .card-icon {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: var(--primary-gradient); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;
+    }
+    .card-meta { min-width: 0; flex: 1; }
+    .card-meta h3 { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-meta p { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .badge { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 999px; color: #fff; text-transform: uppercase; }
+    .badge.sub { background: var(--search-bg); color: var(--text); }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: var(--search-bg);
+      color: var(--text);
+    }
+    .btn.primary { background: var(--primary-gradient); color: #fff; }
+    .btn.whatsapp { background: rgba(37, 211, 102, 0.18); color: #1ea952; }
+    body.theme-dark .btn.whatsapp { color: #4ade80; }
+    .btn.danger { background: rgba(255, 59, 48, 0.15); color: var(--danger); }
+
+    .dropzone {
+      border: 2px dashed rgba(0, 122, 255, 0.45);
+      background: rgba(0, 122, 255, 0.05);
+      border-radius: 18px;
+      padding: 24px 14px;
       text-align: center;
       cursor: pointer;
     }
+    .dropzone-title { margin-top: 8px; font-size: 15px; font-weight: 700; color: var(--primary); }
 
-    .dropzone-text {
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--primary);
-      margin-top: 8px;
-    }
-
-    .ai-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      background: linear-gradient(135deg, #af52de 0%, #007aff 100%);
-      color: white;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 12px;
-      margin-top: 10px;
-    }
-
-    .form-field {
-      margin-top: 14px;
-    }
-
-    .form-field label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-secondary);
-      text-transform: uppercase;
-      margin-bottom: 6px;
-    }
-
+    .form-field { margin-top: 12px; }
+    .form-field label { display: block; font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 6px; }
     .form-field input, .form-field select {
-      width: 100%;
-      padding: 14px;
-      background: var(--search-bg);
-      border: none;
-      border-radius: 14px;
-      font-size: 16px;
-      outline: none;
-      color: var(--text);
+      width: 100%; padding: 13px 14px; border-radius: 14px; border: none;
+      background: var(--search-bg); color: var(--text); font-size: 16px; outline: none;
     }
 
     .btn-submit {
-      width: 100%;
-      background: var(--primary-gradient);
-      color: white;
-      border: none;
-      padding: 16px;
-      border-radius: 18px;
-      font-size: 17px;
-      font-weight: 700;
-      margin-top: 18px;
-      box-shadow: 0 6px 20px rgba(0, 122, 255, 0.35);
-      cursor: pointer;
+      width: 100%; margin-top: 14px; padding: 15px; border: none; border-radius: 16px;
+      background: var(--primary-gradient); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer;
     }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    /* MODAL DE VISUALIZAÇÃO LIMPO E NÍTIDO (SEM MARCA D'ÁGUA OU SOMBRAS) */
-    .pdf-modal {
-      position: fixed;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background: #000000;
-      z-index: 1000;
-      display: none;
-      flex-direction: column;
-      animation: modalFade 0.2s ease-out;
+    .status { font-size: 12px; color: var(--text-secondary); margin-top: 8px; min-height: 16px; }
+    .status.err { color: var(--danger); font-weight: 600; }
+
+    /* Visualizador nativo para celular */
+    .viewer-modal {
+      position: fixed; inset: 0; z-index: 1200;
+      background: #0b0b0d; display: none; flex-direction: column;
     }
+    .viewer-modal.open { display: flex; }
 
-    @keyframes modalFade {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-
-    .pdf-modal-header {
-      padding: max(env(safe-area-inset-top), 12px) 16px 12px;
-      background: var(--card-solid);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .viewer-top {
+      padding: max(env(safe-area-inset-top), 10px) 12px 10px;
+      background: var(--card-solid); color: var(--text);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
       border-bottom: 0.5px solid var(--border);
     }
+    .viewer-top h3 { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
 
-    .pdf-modal-header h3 {
-      font-size: 16px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 150px;
+    .viewer-controls { display: flex; gap: 6px; align-items: center; }
+    .v-btn {
+      border: none; border-radius: 10px; height: 34px; padding: 0 10px;
+      background: var(--search-bg); color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer;
     }
+    .v-btn.whatsapp { background: rgba(37, 211, 102, 0.22); color: #4ade80; }
+    .v-btn.close { background: rgba(255, 59, 48, 0.2); color: #ff6961; }
 
-    .zoom-controls {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn-zoom {
-      background: rgba(118, 118, 128, 0.2);
-      border: none;
-      color: var(--text);
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      font-size: 15px;
-      font-weight: bold;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .btn-close-modal {
-      background: rgba(255, 59, 48, 0.15);
-      color: var(--danger);
-      border: none;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-      margin-left: 8px;
-    }
-
-    .pdf-modal-body {
-      flex: 1;
-      width: 100%;
-      height: 100%;
-      overflow: auto;
-      background: #121212;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      padding: 10px 5px;
+    .viewer-body {
+      flex: 1; overflow: auto; -webkit-overflow-scrolling: touch;
+      padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 12px;
       touch-action: pan-x pan-y pinch-zoom;
-      -webkit-overflow-scrolling: touch;
     }
 
-    /* Canvas sem filtros ou sombras pesadas para manter clareza total */
-    #pdfCanvas {
-      background: #ffffff;
-      border-radius: 4px;
-      max-width: 100%;
-      height: auto;
-      display: block;
-      margin: 0 auto;
-    }
+    #pdfCanvas { background: #fff; border-radius: 8px; display: block; max-width: none; }
+    #viewerImage { max-width: 100%; border-radius: 8px; display: none; }
 
-    .ai-loader {
-      display: none;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      font-size: 13px;
-      color: var(--accent-purple);
-      font-weight: 600;
-      margin-top: 10px;
-    }
-
-    .spinner {
-      width: 16px;
-      height: 16px;
-      border: 2px solid rgba(175, 82, 222, 0.2);
-      border-top-color: var(--accent-purple);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
-
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    .cat-item {
-      padding: 12px;
-      background: var(--search-bg);
-      border-radius: 14px;
-      margin-bottom: 10px;
-    }
-
-    .cat-item-main {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-weight: 700;
-    }
-
-    .subcat-list {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 0.5px solid var(--border);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .subcat-tag {
-      font-size: 11px;
-      background: var(--card-solid);
-      padding: 4px 8px;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
+    .viewer-bottom {
+      padding: 10px 14px max(env(safe-area-inset-bottom), 12px);
+      background: var(--card-solid); color: var(--text);
+      display: flex; justify-content: space-between; align-items: center;
+      border-top: 0.5px solid var(--border); font-size: 13px; font-weight: 600;
     }
 
     .tab-bar {
       position: fixed;
-      bottom: max(env(safe-area-inset-bottom), 14px);
-      left: 20px;
-      right: 20px;
-      max-width: 400px;
-      margin: 0 auto;
-      background: var(--card-bg);
-      backdrop-filter: var(--glass-blur);
-      -webkit-backdrop-filter: var(--glass-blur);
-      border: 0.5px solid var(--border);
-      border-radius: 32px;
-      display: flex;
-      justify-content: space-around;
-      padding: 8px 12px;
-      box-shadow: var(--shadow);
+      bottom: max(env(safe-area-inset-bottom), 12px);
+      left: 18px; right: 18px; max-width: 440px; margin: 0 auto;
+      z-index: 900; display: none; justify-content: space-around;
+      background: var(--card-bg); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+      border: 0.5px solid var(--border); border-radius: 30px; padding: 8px 10px; box-shadow: var(--shadow);
     }
+    .tab-bar.visible { display: flex; }
 
     .tab-item {
-      border: none;
-      background: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      color: var(--text-secondary);
-      font-size: 11px;
-      font-weight: 600;
-      gap: 3px;
-      width: 30%;
-      padding: 4px 0;
-      border-radius: 20px;
-      transition: all 0.2s;
+      border: none; background: none; color: var(--text-secondary);
+      font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      cursor: pointer; flex: 1;
     }
-
     .tab-item.active { color: var(--primary); }
-    .tab-item .icon { font-size: 20px; }
+    .tab-item .ico { font-size: 19px; }
 
-    .empty-state {
-      text-align: center;
-      padding: 60px 20px;
-      color: var(--text-secondary);
-    }
+    .empty { text-align: center; padding: 48px 16px; color: var(--text-secondary); }
   </style>
 </head>
 <body>
 
   <header>
-    <div>
-      <h1 id="pageTitle">Documentos</h1>
+    <h1 id="pageTitle">Comprovantes</h1>
+    <div class="header-actions">
+      <button type="button" class="icon-btn" id="logoutBtn" style="display:none;" onclick="sairDrive()">Sair</button>
+      <button type="button" class="icon-btn" id="themeBtn" onclick="alternarTema()">🌙</button>
     </div>
-    <button class="theme-toggle-btn" onclick="alternarTemaManual()" id="themeBtn">🌙</button>
   </header>
 
-  <div class="container">
-    
-    <!-- ABA 1: Documentos e Busca -->
-    <section id="tab-search" class="tab-content active">
+  <!-- Login Google Drive -->
+  <section id="authGate" class="container">
+    <div class="section-card">
+      <h3 style="margin-bottom:6px;">🔐 Cofre no Google Drive</h3>
+      <p style="font-size:13px; color:var(--text-secondary); line-height:1.45; margin-bottom:14px;">
+        Conecte sua conta Google autorizada para importar, ler e enviar PDFs pelo WhatsApp com segurança.
+      </p>
+      <button type="button" class="btn-submit" onclick="entrarGoogle(false)">Entrar com Google</button>
+      <div class="status err" id="authStatus"></div>
+    </div>
+  </section>
+
+  <!-- App Principal -->
+  <main id="appMain" class="container" style="display:none;">
+    <section id="tab-docs" class="tab-content active">
       <div class="search-wrapper">
         <span class="search-icon">🔍</span>
-        <input type="text" id="searchInput" placeholder="Pesquisar documento..." oninput="buscarDoc()">
+        <input type="text" id="searchInput" placeholder="Buscar PDF, categoria ou subcategoria..." oninput="renderizarDocs()">
       </div>
-
-      <div class="chips-wrapper" id="chipsContainer">
-        <button class="chip active" onclick="filtrarCategoria(this, '')">Todos</button>
-      </div>
-
-      <div class="subchips-wrapper" id="subchipsContainer" style="display: none;"></div>
-
-      <div id="lista"></div>
+      <div class="chips-wrapper" id="chipsContainer"></div>
+      <div class="subchips-wrapper" id="subchipsContainer" style="display:none;"></div>
+      <div id="docsList"></div>
     </section>
 
-    <!-- ABA 2: Upload -->
-    <section id="tab-upload" class="tab-content">
+    <section id="tab-add" class="tab-content">
       <div class="section-card">
         <div class="dropzone" onclick="document.getElementById('fileInput').click()">
-          <span style="font-size: 38px;">📄 / 🖼️</span>
-          <div class="dropzone-text" id="fileName">Toque para selecionar PDF ou Foto</div>
-          <div class="ai-badge">✨ Auto-Nome por IA</div>
+          <div style="font-size:34px;">📄 / 🖼️</div>
+          <div class="dropzone-title" id="fileLabel">Toque para importar PDF ou Foto</div>
+          <div style="font-size:12px; color:var(--text-secondary); margin-top:4px;">Ajuste automático para leitura no celular</div>
         </div>
-        <input type="file" id="fileInput" accept="application/pdf, image/png, image/jpeg, image/jpg, image/webp" style="display: none;" onchange="processarArquivoIA()">
-
-        <div class="ai-loader" id="aiLoader">
-          <div class="spinner"></div>
-          <span>IA lendo arquivo offline...</span>
-        </div>
+        <input type="file" id="fileInput" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic" style="display:none;" onchange="aoSelecionarArquivo()">
 
         <div class="form-field">
           <label>Nome do Documento</label>
           <input type="text" id="docName" placeholder="Ex: IPVA 2026 Hilux">
         </div>
-
         <div class="form-field">
-          <label>Categoria Principal</label>
-          <select id="docCategorySelect" onchange="atualizarSelectSubcategorias()">
-            <option value="Geral">Geral</option>
-          </select>
+          <label>Categoria</label>
+          <select id="catSelect" onchange="atualizarSubSelect()"></select>
         </div>
-
         <div class="form-field">
           <label>Subcategoria</label>
-          <select id="docSubCategorySelect">
-            <option value="Geral">Geral</option>
-          </select>
+          <select id="subSelect"></select>
         </div>
 
-        <button class="btn-submit" onclick="salvarDoc()">Salvar no iPhone</button>
+        <button type="button" class="btn-submit" id="saveBtn" onclick="salvarNoDrive()">Salvar no Google Drive</button>
+        <div class="status" id="uploadStatus"></div>
       </div>
     </section>
 
-    <!-- ABA 3: Opções -->
     <section id="tab-tools" class="tab-content">
       <div class="section-card">
-        <h3 style="margin-bottom: 8px;">🏷️ Nova Categoria Principal</h3>
-        <div class="form-field" style="margin-top: 0;">
-          <input type="text" id="newCatName" placeholder="Ex: Hilux, Moto, Pessoal">
+        <h3 style="margin-bottom:8px;">🏷️ Nova Categoria</h3>
+        <div class="form-field" style="margin-top:0;">
+          <input type="text" id="newCatInput" placeholder="Ex: Hilux, Pessoal, Empresa">
         </div>
-        <button class="btn-submit" style="margin-top: 10px; padding: 12px;" onclick="criarCategoria()">Criar Categoria</button>
-      </div>
+        <button type="button" class="btn-submit" style="padding:12px;" onclick="criarCategoria()">Adicionar Categoria</button>
 
-      <div class="section-card">
-        <h3 style="margin-bottom: 8px;">📂 Nova Subcategoria</h3>
-        <div class="form-field" style="margin-top: 0;">
-          <label>Selecione a Categoria Pai</label>
-          <select id="parentCategorySelect"></select>
+        <div class="form-field">
+          <label>Nova Subcategoria em</label>
+          <select id="parentCatSelect"></select>
         </div>
         <div class="form-field">
-          <input type="text" id="newSubCatName" placeholder="Ex: IPVA, Seguro, Revisão">
+          <input type="text" id="newSubInput" placeholder="Ex: IPVA, Seguro, Contrato">
         </div>
-        <button class="btn-submit" style="margin-top: 10px; padding: 12px; background: linear-gradient(135deg, #34c759 0%, #007aff 100%);" onclick="criarSubCategoria()">Adicionar Subcategoria</button>
+        <button type="button" class="btn-submit" style="padding:12px; background:linear-gradient(135deg,#34c759,#007aff);" onclick="criarSubcategoria()">Adicionar Subcategoria</button>
       </div>
 
       <div class="section-card">
-        <h3 style="margin-bottom: 12px;">📋 Minhas Categorias</h3>
-        <div id="listaCategoriasGerenciador"></div>
-      </div>
-
-      <div class="section-card">
-        <h3 style="margin-bottom: 6px;">📄 PDF Unificado (Dossiê)</h3>
-        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 14px;">
-          Junte todos os seus comprovantes em um único PDF.
+        <h3 style="margin-bottom:8px;">📑 Dossiê (Juntar PDFs)</h3>
+        <p style="font-size:12px; color:var(--text-secondary); margin-bottom:10px;">
+          Gera um PDF único com os PDFs do filtro atual e permite enviar no WhatsApp.
         </p>
-        <button class="btn-submit" style="background: linear-gradient(135deg, #af52de 0%, #007aff 100%);" onclick="gerarPDFUnificado()">Juntar & Exportar PDF Único</button>
+        <button type="button" class="btn-submit" style="padding:12px; background:linear-gradient(135deg,#af52de,#007aff);" onclick="exportarDossiePdf()">Gerar PDF Único</button>
       </div>
 
       <div class="section-card">
-        <h3 style="margin-bottom: 6px;">⚙️ Backup dos Dados</h3>
-        <button class="btn-action primary" style="width: 100%; padding: 14px; margin-bottom: 8px;" onclick="exportarBackup()">Exportar Backup (.json)</button>
-        <input type="file" id="backupInput" accept=".json" style="display: none;" onchange="importarBackup(this)">
-        <button class="btn-action" style="width: 100%; padding: 14px;" onclick="document.getElementById('backupInput').click()">Restaurar Backup</button>
+        <h3 style="margin-bottom:8px;">🔄 Sincronização</h3>
+        <button type="button" class="btn btn-primary" style="width:100%; padding:13px;" onclick="sincronizarDrive(true)">Atualizar Lista do Drive</button>
+        <div class="status" id="syncStatus"></div>
       </div>
     </section>
+  </main>
 
-  </div>
+  <!-- Input oculto para atualizar versão de um PDF/foto existente -->
+  <input type="file" id="updateInput" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic" style="display:none;">
 
-  <!-- Modal Visualizador com Canvas Nítido -->
-  <div class="pdf-modal" id="pdfModal">
-    <div class="pdf-modal-header">
-      <h3 id="modalTitle">Documento</h3>
-      <div class="zoom-controls">
-        <button class="btn-zoom" onclick="alterarZoom(-0.15)">➖</button>
-        <button class="btn-zoom" onclick="resetarZoom()">Ajustar</button>
-        <button class="btn-zoom" onclick="alterarZoom(0.15)">➕</button>
-        <button class="btn-close-modal" onclick="fecharModal()">✕</button>
+  <!-- Visualizador Nativo -->
+  <div class="viewer-modal" id="viewerModal">
+    <div class="viewer-top">
+      <h3 id="viewerTitle">Documento</h3>
+      <div class="viewer-controls">
+        <button type="button" class="v-btn" onclick="zoomViewer(-0.2)">-</button>
+        <button type="button" class="v-btn" onclick="fitToWidth()">Ajustar</button>
+        <button type="button" class="v-btn" onclick="zoomViewer(0.2)">+</button>
+        <button type="button" class="v-btn whatsapp" onclick="enviarWhatsApp(viewerDoc)">WhatsApp</button>
+        <button type="button" class="v-btn close" onclick="fecharViewer()">✕</button>
       </div>
     </div>
-    <div class="pdf-modal-body" id="modalBody">
+
+    <div class="viewer-body" id="viewerBody">
       <canvas id="pdfCanvas"></canvas>
+      <img id="viewerImage" alt="Comprovante">
+    </div>
+
+    <div class="viewer-bottom" id="viewerBottom">
+      <button type="button" class="v-btn" id="prevPageBtn" onclick="mudarPagina(-1)">‹ Anterior</button>
+      <span id="pageInfo">Página 1 / 1</span>
+      <button type="button" class="v-btn" id="nextPageBtn" onclick="mudarPagina(1)">Próxima ›</button>
     </div>
   </div>
 
-  <nav class="tab-bar">
-    <button class="tab-item active" onclick="switchTab('search', 'Documentos', this)">
-      <span class="icon">📁</span>
-      <span>Documentos</span>
+  <nav class="tab-bar" id="tabBar">
+    <button type="button" class="tab-item active" onclick="switchTab('docs', 'Comprovantes', this)">
+      <span class="ico">📁</span><span>Docs</span>
     </button>
-    <button class="tab-item" onclick="switchTab('upload', 'Adicionar', this)">
-      <span class="icon">➕</span>
-      <span>Adicionar</span>
+    <button type="button" class="tab-item" onclick="switchTab('add', 'Importar', this)">
+      <span class="ico">➕</span><span>Importar</span>
     </button>
-    <button class="tab-item" onclick="switchTab('tools', 'Opções', this)">
-      <span class="icon">⚙️</span>
-      <span>Opções</span>
+    <button type="button" class="tab-item" onclick="switchTab('tools', 'Opções', this)">
+      <span class="ico">⚙️</span><span>Opções</span>
     </button>
   </nav>
 
   <script>
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@2.16.105/build/pdf.worker.min.js';
+    // 1. PREENCHA COM SEU CLIENT ID DO GOOGLE CLOUD CONSOLE
+    const GOOGLE_CLIENT_ID = "COLE_SEU_CLIENT_ID.apps.googleusercontent.com";
+    const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
+    const FOLDER_NAME = "Comprovantes2026";
 
-    const CORES_DISPONIVEIS = ['#007aff', '#ff9500', '#34c759', '#af52de', '#ff2d55', '#5856d6', '#00c7be', '#ff3b30'];
+    const CACHE_DOCS_KEY = "comprovantes_drive_docs_v1";
+    const CACHE_CATS_KEY = "comprovantes_cats_v1";
+    const CACHE_FOLDER_KEY = "comprovantes_folder_id_v1";
+    const THEME_KEY = "comprovantes_theme_v1";
 
-    let categorias = JSON.parse(localStorage.getItem('minhas_categorias_v2')) || [
-      { nome: 'Geral', cor: '#007aff', subcategorias: ['Geral'] }
-    ];
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdn.jsdelivr.net/npm/pdfjs-dist@2.16.105/build/pdf.worker.min.js";
 
-    let categoriaFiltroAtiva = "";
-    let subcategoriaFiltroAtiva = "";
+    const CORES = ["#007aff", "#ff9500", "#34c759", "#af52de", "#ff2d55", "#5856d6", "#00c7be"];
 
-    let currentPdfDoc = null;
-    let currentBlob = null;
-    let currentScale = 0.85; // ZOOM PADRÃO AJUSTADO PARA CABER PERFEITAMENTE NA TELA
+    let tokenClient = null;
+    let accessToken = null;
+    let folderId = localStorage.getItem(CACHE_FOLDER_KEY) || null;
 
-    let db;
-    const request = indexedDB.open("ComprovantesDB_v2", 1);
+    let docs = carregarJson(CACHE_DOCS_KEY, []);
+    let categorias = carregarJson(CACHE_CATS_KEY, [
+      { nome: "Geral", cor: "#007aff", subcategorias: ["Geral"] }
+    ]);
 
-    request.onupgradeneeded = (e) => {
-      db = e.target.result;
-      db.createObjectStore("docs", { keyPath: "id" });
-    };
+    let filtroCat = "";
+    let filtroSub = "";
+    let pendingUpdateDoc = null;
 
-    request.onsuccess = (e) => {
-      db = e.target.result;
-      verificarHorarioTema();
-      atualizarInterfaceCategorias();
-      listarDocs();
-    };
+    // Estado do visualizador
+    let viewerDoc = null;
+    let viewerBlob = null;
+    let pdfDoc = null;
+    let pageNum = 1;
+    let pdfScale = 1;
+    let fitMode = true;
 
-    function verificarHorarioTema() {
-      const hora = new Date().getHours();
-      const body = document.body;
-      const btn = document.getElementById("themeBtn");
-
-      if (hora >= 6 && hora < 18) {
-        body.classList.remove("theme-dark");
-        body.classList.add("theme-light");
-        btn.innerText = "☀️";
-      } else {
-        body.classList.remove("theme-light");
-        body.classList.add("theme-dark");
-        btn.innerText = "🌙";
+    function carregarJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        const parsed = raw ? JSON.parse(raw) : null;
+        return parsed ?? fallback;
+      } catch {
+        return fallback;
       }
     }
 
-    function alternarTemaManual() {
-      const body = document.body;
-      const btn = document.getElementById("themeBtn");
-      
-      if (body.classList.contains("theme-dark")) {
-        body.classList.remove("theme-dark");
-        body.classList.add("theme-light");
-        btn.innerText = "☀️";
-      } else {
-        body.classList.remove("theme-light");
-        body.classList.add("theme-dark");
-        btn.innerText = "🌙";
-      }
+    function escapeHtml(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    function escapeDriveQuery(s) {
+      return String(s ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    function aplicarTema(modo) {
+      document.body.classList.toggle("theme-dark", modo === "dark");
+      document.getElementById("themeBtn").textContent = modo === "dark" ? "☀️" : "🌙";
+      localStorage.setItem(THEME_KEY, modo);
+    }
+
+    function alternarTema() {
+      aplicarTema(document.body.classList.contains("theme-dark") ? "light" : "dark");
     }
 
     function switchTab(tab, title, btn) {
-      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-      document.querySelectorAll('.tab-item').forEach(el => el.classList.remove('active'));
-      
-      document.getElementById(`tab-${tab}`).classList.add('active');
-      btn.classList.add('active');
-      document.getElementById('pageTitle').innerText = title;
+      document.querySelectorAll(".tab-content").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".tab-item").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + tab).classList.add("active");
+      btn.classList.add("active");
+      document.getElementById("pageTitle").textContent = title;
     }
 
-    function atualizarInterfaceCategorias() {
-      const containerChips = document.getElementById("chipsContainer");
-      containerChips.innerHTML = `<button class="chip active" onclick="filtrarCategoria(this, '')">Todos</button>`;
-      
-      categorias.forEach(cat => {
-        containerChips.innerHTML += `<button class="chip" onclick="filtrarCategoria(this, '${cat.nome}')">${cat.nome}</button>`;
-      });
-
-      const selectCat = document.getElementById("docCategorySelect");
-      const selectParentCat = document.getElementById("parentCategorySelect");
-      
-      selectCat.innerHTML = "";
-      selectParentCat.innerHTML = "";
-
-      categorias.forEach(cat => {
-        selectCat.innerHTML += `<option value="${cat.nome}">${cat.nome}</option>`;
-        selectParentCat.innerHTML += `<option value="${cat.nome}">${cat.nome}</option>`;
-      });
-
-      atualizarSelectSubcategorias();
-
-      const listaGerenciador = document.getElementById("listaCategoriasGerenciador");
-      listaGerenciador.innerHTML = "";
-      categorias.forEach((cat, index) => {
-        const subsHTML = (cat.subcategorias || []).map((sub, subIndex) => 
-          `<span class="subcat-tag">
-            ${sub} 
-            ${subIndex > 0 ? `<b style="color: var(--danger); cursor: pointer;" onclick="deletarSubCategoria(${index},${subIndex})">✕</b>` : ''}
-          </span>`
-        ).join("");
-
-        listaGerenciador.innerHTML += `
-          <div class="cat-item">
-            <div class="cat-item-main">
-              <div style="display: flex; align-items: center; gap: 8px;">
-                <div style="width: 12px; height: 12px; border-radius: 50%; background: ${cat.cor};"></div>
-                <span>${cat.nome}</span>
-              </div>
-              ${index > 0 ? `<button class="btn-action danger" style="padding: 4px 8px; font-size: 11px;" onclick="deletarCategoria(${index})">Deletar</button>` : `<span style="font-size: 11px; color: var(--text-secondary);">Padrão</span>`}
-            </div>
-            <div class="subcat-list">${subsHTML}</div>
-          </div>`;
-      });
-
-      localStorage.setItem('minhas_categorias_v2', JSON.stringify(categorias));
+    function garantirTokenClient() {
+      if (!window.google?.accounts?.oauth2) return false;
+      if (!tokenClient) {
+        tokenClient = google.accounts.oauth2.initTokenClient({
+          client_id: GOOGLE_CLIENT_ID,
+          scope: DRIVE_SCOPE,
+          callback: async (resp) => {
+            if (resp.error) {
+              document.getElementById("authStatus").textContent = "Falha no login: " + resp.error;
+              return;
+            }
+            accessToken = resp.access_token;
+            ativarApp();
+            await sincronizarDrive(false);
+          }
+        });
+      }
+      return true;
     }
 
-    function atualizarSelectSubcategorias() {
-      const catNome = document.getElementById("docCategorySelect").value;
+    function entrarGoogle(silencioso = false) {
+      if (!GOOGLE_CLIENT_ID.includes(".apps.googleusercontent.com")) {
+        document.getElementById("authStatus").textContent = "Configure seu GOOGLE_CLIENT_ID no código.";
+        return;
+      }
+      if (!garantirTokenClient()) {
+        setTimeout(() => entrarGoogle(silencioso), 350);
+        return;
+      }
+      tokenClient.requestAccessToken({ prompt: silencioso ? "none" : "" });
+    }
+
+    function sairDrive() {
+      accessToken = null;
+      document.getElementById("appMain").style.display = "none";
+      document.getElementById("tabBar").classList.remove("visible");
+      document.getElementById("logoutBtn").style.display = "none";
+      document.getElementById("authGate").style.display = "block";
+    }
+
+    function ativarApp() {
+      document.getElementById("authGate").style.display = "none";
+      document.getElementById("appMain").style.display = "block";
+      document.getElementById("tabBar").classList.add("visible");
+      document.getElementById("logoutBtn").style.display = "inline-flex";
+      atualizarCategoriasUI();
+      renderizarDocs();
+    }
+
+    async function driveFetch(url, options = {}) {
+      if (!accessToken) {
+        entrarGoogle(false);
+        throw new Error("Sessão Google expirada. Faça login novamente.");
+      }
+      const res = await fetch(url, {
+        ...options,
+        headers: { ...(options.headers || {}), Authorization: `Bearer ${accessToken}` }
+      });
+      if (res.status === 401) {
+        accessToken = null;
+        entrarGoogle(false);
+        throw new Error("Token expirado. Reconectando...");
+      }
+      return res;
+    }
+
+    async function garantirPasta() {
+      if (folderId) return folderId;
+      const q = `name='${escapeDriveQuery(FOLDER_NAME)}' and mimeType='application/vnd.google-apps.folder' and trashed=false`;
+      const r = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id)`);
+      const data = await r.json();
+      if (data.files?.[0]?.id) {
+        folderId = data.files[0].id;
+        localStorage.setItem(CACHE_FOLDER_KEY, folderId);
+        return folderId;
+      }
+      const cr = await driveFetch("https://www.googleapis.com/drive/v3/files", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: FOLDER_NAME, mimeType: "application/vnd.google-apps.folder" })
+      });
+      const created = await cr.json();
+      folderId = created.id;
+      localStorage.setItem(CACHE_FOLDER_KEY, folderId);
+      return folderId;
+    }
+
+    async function sincronizarDrive(mostrarMsg = true) {
+      const status = document.getElementById("syncStatus");
+      try {
+        if (mostrarMsg) status.textContent = "Sincronizando...";
+        const idPasta = await garantirPasta();
+        const q = `'${idPasta}' in parents and trashed=false`;
+        const params = new URLSearchParams({
+          q,
+          fields: "files(id,name,mimeType,modifiedTime,appProperties)",
+          pageSize: "500"
+        });
+        const r = await driveFetch(`https://www.googleapis.com/drive/v3/files?${params}`);
+        const data = await r.json();
+
+        docs = (data.files || []).map(f => ({
+          id: f.id,
+          nome: (f.appProperties?.titulo || f.name || "Documento").replace(/\.pdf$/i, ""),
+          arquivoNome: f.name || "documento.pdf",
+          mimeType: f.mimeType || "application/pdf",
+          categoria: f.appProperties?.categoria || "Geral",
+          subcategoria: f.appProperties?.subcategoria || "Geral",
+          versao: Number(f.appProperties?.versao || 1),
+          atualizadoEm: f.modifiedTime || new Date().toISOString()
+        }));
+
+        localStorage.setItem(CACHE_DOCS_KEY, JSON.stringify(docs));
+        renderizarDocs();
+        if (mostrarMsg) status.textContent = `Sincronizado (${docs.length} itens).`;
+      } catch (e) {
+        if (mostrarMsg) { status.textContent = e.message; status.className = "status err"; }
+      }
+    }
+
+    function atualizarCategoriasUI() {
+      localStorage.setItem(CACHE_CATS_KEY, JSON.stringify(categorias));
+      const chips = document.getElementById("chipsContainer");
+      chips.innerHTML = "";
+      const todos = document.createElement("button");
+      todos.type = "button";
+      todos.className = "chip" + (filtroCat === "" ? " active" : "");
+      todos.textContent = "Todos";
+      todos.onclick = () => selecionarCategoria("");
+      chips.appendChild(todos);
+
+      categorias.forEach(c => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip" + (filtroCat === c.nome ? " active" : "");
+        b.textContent = c.nome;
+        b.onclick = () => selecionarCategoria(c.nome);
+        chips.appendChild(b);
+      });
+
+      const catSel = document.getElementById("catSelect");
+      const parentSel = document.getElementById("parentCatSelect");
+      catSel.innerHTML = "";
+      parentSel.innerHTML = "";
+      categorias.forEach(c => {
+        catSel.add(new Option(c.nome, c.nome));
+        parentSel.add(new Option(c.nome, c.nome));
+      });
+      atualizarSubSelect();
+    }
+
+    function atualizarSubSelect() {
+      const catNome = document.getElementById("catSelect").value;
       const cat = categorias.find(c => c.nome === catNome);
-      const selectSub = document.getElementById("docSubCategorySelect");
-      selectSub.innerHTML = "";
-
-      const subs = cat ? (cat.subcategorias || ['Geral']) : ['Geral'];
-      subs.forEach(sub => {
-        selectSub.innerHTML += `<option value="${sub}">${sub}</option>`;
-      });
+      const subSel = document.getElementById("subSelect");
+      subSel.innerHTML = "";
+      (cat?.subcategorias || ["Geral"]).forEach(s => subSel.add(new Option(s, s)));
     }
 
     function criarCategoria() {
-      const input = document.getElementById("newCatName");
-      const nome = input.value.trim();
-      if (!nome) return alert("Digite um nome para a categoria!");
-
-      const cor = CORES_DISPONIVEIS[categorias.length % CORES_DISPONIVEIS.length];
-      categorias.push({ nome: nome, cor: cor, subcategorias: ['Geral'] });
-      input.value = "";
-      
-      atualizarInterfaceCategorias();
-      alert("Categoria criada!");
+      const nome = document.getElementById("newCatInput").value.trim();
+      if (!nome || categorias.some(c => c.nome.toLowerCase() === nome.toLowerCase())) return;
+      categorias.push({ nome, cor: CORES[categorias.length % CORES.length], subcategorias: ["Geral"] });
+      document.getElementById("newCatInput").value = "";
+      atualizarCategoriasUI();
     }
 
-    function criarSubCategoria() {
-      const parentName = document.getElementById("parentCategorySelect").value;
-      const subInput = document.getElementById("newSubCatName");
-      const subNome = subInput.value.trim();
-
-      if (!subNome) return alert("Digite um nome para a subcategoria!");
-
-      const cat = categorias.find(c => c.nome === parentName);
-      if (cat) {
-        if (!cat.subcategorias) cat.subcategorias = ['Geral'];
-        if (cat.subcategorias.includes(subNome)) return alert("Subcategoria já existe!");
-
-        cat.subcategorias.push(subNome);
-        subInput.value = "";
-        atualizarInterfaceCategorias();
-        alert("Subcategoria adicionada!");
-      }
+    function criarSubcategoria() {
+      const parent = document.getElementById("parentCatSelect").value;
+      const sub = document.getElementById("newSubInput").value.trim();
+      const cat = categorias.find(c => c.nome === parent);
+      if (!cat || !sub) return;
+      cat.subcategorias = cat.subcategorias || ["Geral"];
+      if (!cat.subcategorias.includes(sub)) cat.subcategorias.push(sub);
+      document.getElementById("newSubInput").value = "";
+      atualizarCategoriasUI();
     }
 
-    function deletarCategoria(index) {
-      if (confirm(`Deseja apagar a categoria "${categorias[index].nome}"?`)) {
-        categorias.splice(index, 1);
-        atualizarInterfaceCategorias();
-        listarDocs();
-      }
-    }
-
-    function deletarSubCategoria(catIndex, subIndex) {
-      if (confirm(`Apagar a subcategoria "${categorias[catIndex].subcategorias[subIndex]}"?`)) {
-        categorias[catIndex].subcategorias.splice(subIndex, 1);
-        atualizarInterfaceCategorias();
-        listarDocs();
-      }
-    }
-
-    function obterCorCategoria(nomeCat) {
-      const cat = categorias.find(c => c.nome.toLowerCase() === (nomeCat || "").toLowerCase());
-      return cat ? cat.cor : '#007aff';
-    }
-
-    function filtrarCategoria(el, catNome) {
-      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-      el.classList.add('active');
-
-      categoriaFiltroAtiva = catNome;
-      subcategoriaFiltroAtiva = "";
-
-      const subContainer = document.getElementById("subchipsContainer");
+    function selecionarCategoria(catNome) {
+      filtroCat = catNome;
+      filtroSub = "";
+      atualizarCategoriasUI();
+      const subBox = document.getElementById("subchipsContainer");
       if (!catNome) {
-        subContainer.style.display = "none";
+        subBox.style.display = "none";
       } else {
         const cat = categorias.find(c => c.nome === catNome);
-        const subs = cat ? (cat.subcategorias || ['Geral']) : [];
-
-        subContainer.innerHTML = `<button class="subchip active" onclick="filtrarSubcategoria(this, '')">Todas de ${catNome}</button>`;
-        subs.forEach(sub => {
-          subContainer.innerHTML += `<button class="subchip" onclick="filtrarSubcategoria(this, '${sub}')">${sub}</button>`;
+        subBox.innerHTML = "";
+        const all = document.createElement("button");
+        all.type = "button";
+        all.className = "subchip active";
+        all.textContent = "Todas";
+        all.onclick = () => { filtroSub = ""; renderizarDocs(); };
+        subBox.appendChild(all);
+        (cat?.subcategorias || ["Geral"]).forEach(s => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "subchip";
+          b.textContent = s;
+          b.onclick = () => {
+            subBox.querySelectorAll(".subchip").forEach(x => x.classList.remove("active"));
+            b.classList.add("active");
+            filtroSub = s;
+            renderizarDocs();
+          };
+          subBox.appendChild(b);
         });
-        subContainer.style.display = "flex";
+        subBox.style.display = "flex";
       }
-
-      listarDocs();
+      renderizarDocs();
     }
 
-    function filtrarSubcategoria(el, subNome) {
-      document.querySelectorAll('.subchip').forEach(s => s.classList.remove('active'));
-      el.classList.add('active');
-      subcategoriaFiltroAtiva = subNome;
-      listarDocs();
+    function aoSelecionarArquivo() {
+      const f = document.getElementById("fileInput").files[0];
+      if (!f) return;
+      document.getElementById("fileLabel").textContent = f.name;
+      const nameInput = document.getElementById("docName");
+      if (!nameInput.value.trim()) nameInput.value = f.name.replace(/\.[^.]+$/, "");
     }
 
-    /* Leitura Inteligente por IA */
-    async function processarArquivoIA() {
+    async function salvarNoDrive() {
       const file = document.getElementById("fileInput").files[0];
-      if (!file) return;
+      const titulo = document.getElementById("docName").value.trim();
+      const categoria = document.getElementById("catSelect").value || "Geral";
+      const subcategoria = document.getElementById("subSelect").value || "Geral";
+      const status = document.getElementById("uploadStatus");
+      const btn = document.getElementById("saveBtn");
 
-      document.getElementById("fileName").innerText = file.name;
-      const loader = document.getElementById("aiLoader");
-      loader.style.display = "flex";
+      if (!file) return alert("Escolha um PDF ou foto.");
+      if (!titulo) return alert("Informe o nome do documento.");
+
+      btn.disabled = true;
+      status.className = "status";
+      status.textContent = "Enviando para o Google Drive...";
 
       try {
-        let canvas = document.createElement("canvas");
-        let context = canvas.getContext("2d");
+        const idPasta = await garantirPasta();
+        const ext = file.type === "application/pdf" ? "pdf" : (file.name.split(".").pop() || "jpg");
+        const meta = {
+          name: `${titulo}_v1.${ext}`,
+          parents: [idPasta],
+          appProperties: { titulo, categoria, subcategoria, versao: "1" }
+        };
+        const form = new FormData();
+        form.append("metadata", new Blob([JSON.stringify(meta)], { type: "application/json" }));
+        form.append("file", file);
 
-        if (file.type === "application/pdf") {
-          const arrayBuffer = await file.arrayBuffer();
+        const r = await driveFetch(
+          "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType,modifiedTime,appProperties",
+          { method: "POST", body: form }
+        );
+        if (!r.ok) throw new Error("Falha no upload para o Drive.");
+
+        document.getElementById("fileInput").value = "";
+        document.getElementById("docName").value = "";
+        document.getElementById("fileLabel").textContent = "Toque para importar PDF ou Foto";
+        status.textContent = "Salvo com sucesso.";
+        await sincronizarDrive(false);
+        switchTab("docs", "Comprovantes", document.querySelector(".tab-item"));
+      } catch (e) {
+        status.textContent = e.message;
+        status.className = "status err";
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function prepararAtualizacao(doc) {
+      pendingUpdateDoc = doc;
+      const inp = document.getElementById("updateInput");
+      inp.value = "";
+      inp.click();
+    }
+
+    document.getElementById("updateInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      const doc = pendingUpdateDoc;
+      pendingUpdateDoc = null;
+      if (!file || !doc) return;
+
+      try {
+        const novaVersao = (doc.versao || 1) + 1;
+        const ext = file.type === "application/pdf" ? "pdf" : (file.name.split(".").pop() || "jpg");
+        const meta = {
+          name: `${doc.nome}_v${novaVersao}.${ext}`,
+          appProperties: {
+            titulo: doc.nome,
+            categoria: doc.categoria,
+            subcategoria: doc.subcategoria,
+            versao: String(novaVersao)
+          }
+        };
+        const form = new FormData();
+        form.append("metadata", new Blob([JSON.stringify(meta)], { type: "application/json" }));
+        form.append("file", file);
+
+        const r = await driveFetch(
+          `https://www.googleapis.com/upload/drive/v3/files/${doc.id}?uploadType=multipart`,
+          { method: "PATCH", body: form }
+        );
+        if (!r.ok) throw new Error("Não foi possível atualizar o arquivo.");
+
+        await sincronizarDrive(false);
+        alert(`Atualizado para v${novaVersao}.`);
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    function corCategoria(nome) {
+      return categorias.find(c => c.nome.toLowerCase() === (nome || "").toLowerCase())?.cor || "#007aff";
+    }
+
+    function renderizarDocs() {
+      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      const box = document.getElementById("docsList");
+
+      const lista = docs.filter(d => {
+        if (filtroCat && d.categoria !== filtroCat) return false;
+        if (filtroSub && d.subcategoria !== filtroSub) return false;
+        if (!q) return true;
+        return [d.nome, d.categoria, d.subcategoria].some(v => (v || "").toLowerCase().includes(q));
+      });
+
+      if (!lista.length) {
+        box.innerHTML = `<div class="empty">Nenhum documento encontrado.</div>`;
+        return;
+      }
+
+      box.innerHTML = "";
+      lista.forEach(doc => {
+        const cor = corCategoria(doc.categoria);
+        const isPdf = (doc.mimeType || "").includes("pdf");
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-stripe" style="background:${escapeHtml(cor)};"></div>
+          <div class="card-top">
+            <div class="card-icon">${isPdf ? "📄" : "🖼️"}</div>
+            <div class="card-meta">
+              <h3>${escapeHtml(doc.nome)}</h3>
+              <p>v${doc.versao} · ${new Date(doc.atualizadoEm).toLocaleDateString("pt-BR")}</p>
+              <div class="badges">
+                <span class="badge" style="background:${escapeHtml(cor)};">${escapeHtml(doc.categoria)}</span>
+                <span class="badge sub">${escapeHtml(doc.subcategoria)}</span>
+              </div>
+            </div>
+          </div>
+          <div class="card-actions"></div>
+        `;
+
+        const actions = card.querySelector(".card-actions");
+        const bOpen = mkBtn("Ler", "btn primary", () => abrirViewer(doc));
+        const bWa = mkBtn("WhatsApp", "btn whatsapp", () => enviarWhatsApp(doc));
+        const bUp = mkBtn("Atualizar", "btn", () => prepararAtualizacao(doc));
+        const bDel = mkBtn("🗑️", "btn danger", () => excluirDoc(doc));
+        actions.append(bOpen, bWa, bUp, bDel);
+        box.appendChild(card);
+      });
+    }
+
+    function mkBtn(txt, cls, fn) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = cls;
+      b.textContent = txt;
+      b.onclick = fn;
+      return b;
+    }
+
+    async function baixarBlobDrive(doc) {
+      const r = await driveFetch(`https://www.googleapis.com/drive/v3/files/${doc.id}?alt=media`, {
+        cache: "no-store"
+      });
+      if (!r.ok) throw new Error("Falha ao baixar arquivo do Drive.");
+      return r.blob();
+    }
+
+    async function abrirViewer(doc) {
+      try {
+        viewerDoc = doc;
+        viewerBlob = await baixarBlobDrive(doc);
+        document.getElementById("viewerTitle").textContent = doc.nome;
+        document.getElementById("viewerModal").classList.add("open");
+
+        const canvas = document.getElementById("pdfCanvas");
+        const img = document.getElementById("viewerImage");
+        const bottom = document.getElementById("viewerBottom");
+
+        if ((doc.mimeType || "").includes("pdf")) {
+          img.style.display = "none";
+          canvas.style.display = "block";
+          bottom.style.display = "flex";
+          const url = URL.createObjectURL(viewerBlob);
+          pdfDoc = await pdfjsLib.getDocument(url).promise;
+          URL.revokeObjectURL(url);
+          pageNum = 1;
+          fitMode = true;
+          await renderPdf();
+        } else {
+          pdfDoc = null;
+          canvas.style.display = "none";
+          bottom.style.display = "none";
+          img.style.display = "block";
+          img.src = URL.createObjectURL(viewerBlob);
+        }
+      } catch (e) {
+        alert(e.message);
+      }
+    }
+
+    async function renderPdf() {
+      if (!pdfDoc) return;
+      const page = await pdfDoc.getPage(pageNum);
+      const body = document.getElementById("viewerBody");
+      const baseVp = page.getViewport({ scale: 1 });
+      const availWidth = Math.max(280, body.clientWidth - 24);
+
+      if (fitMode) pdfScale = availWidth / baseVp.width;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const vp = page.getViewport({ scale: pdfScale });
+      const canvas = document.getElementById("pdfCanvas");
+      const ctx = canvas.getContext("2d");
+
+      canvas.width = Math.floor(vp.width * dpr);
+      canvas.height = Math.floor(vp.height * dpr);
+      canvas.style.width = `${Math.floor(vp.width)}px`;
+      canvas.style.height = `${Math.floor(vp.height)}px`;
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      await page.render({ canvasContext: ctx, viewport: vp }).promise;
+
+      document.getElementById("pageInfo").textContent = `Página ${pageNum} / ${pdfDoc.numPages}`;
+      document.getElementById("prevPageBtn").disabled = pageNum <= 1;
+      document.getElementById("nextPageBtn").disabled = pageNum >= pdfDoc.numPages;
+    }
+
+    async function mudarPagina(delta) {
+      if (!pdfDoc) return;
+      const next = pageNum + delta;
+      if (next < 1 || next > pdfDoc.numPages) return;
+      pageNum = next;
+      await renderPdf();
+    }
+
+    async function fitToWidth() {
+      fitMode = true;
+      await renderPdf();
+    }
+
+    async function zoomViewer(delta) {
+      fitMode = false;
+      pdfScale = Math.max(0.5, Math.min(3.0, pdfScale + delta));
+      await renderPdf();
+    }
+
+    function fecharViewer() {
+      document.getElementById("viewerModal").classList.remove("open");
+      const img = document.getElementById("viewerImage");
+      if (img.src.startsWith("blob:")) URL.revokeObjectURL(img.src);
+      img.src = "";
+      viewerBlob = null;
+      viewerDoc = null;
+      pdfDoc = null;
+    }
+
+    async function enviarWhatsApp(doc) {
+      if (!doc) return;
+      try {
+        const blob = (viewerDoc?.id === doc.id && viewerBlob) ? viewerBlob : await baixarBlobDrive(doc);
+        const isPdf = (doc.mimeType || "").includes("pdf");
+        const nomeArq = `${doc.nome}.${isPdf ? "pdf" : "jpg"}`;
+        const file = new File([blob], nomeArq, { type: blob.type || (isPdf ? "application/pdf" : "image/jpeg") });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: doc.nome,
+            text: `${doc.nome} (${doc.categoria} / ${doc.subcategoria})`,
+            files: [file]
+          });
+          return;
+        }
+
+        // Fallback quando o navegador não permite compartilhar arquivo direto
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = nomeArq;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+
+        const msg = encodeURIComponent(`Segue o comprovante: ${doc.nome} (v${doc.versao}).`);
+        window.open(`https://wa.me/?text=${msg}`, "_blank", "noopener,noreferrer");
+      } catch (e) {
+        if (e.name !== "AbortError") alert("Erro ao enviar para o WhatsApp: " + e.message);
+      }
+    }
+
+    async function excluirDoc(doc) {
+      if (!confirm(`Mover "${doc.nome}" para a lixeira do Google Drive?`)) return;
+      await driveFetch(`https://www.googleapis.com/drive/v3/files/${doc.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ trashed: true })
+      });
+      await sincronizarDrive(false);
+    }
+
+    async function exportarDossiePdf() {
+      const pdfs = docs.filter(d => (d.mimeType || "").includes("pdf"));
+      if (!pdfs.length) return alert("Nenhum PDF na lista atual.");
+      const merged = await PDFLib.PDFDocument.create();
+      for (const d of pdfs) {
+        const blob = await baixarBlobDrive(d);
+        const src = await PDFLib.PDFDocument.load(await blob.arrayBuffer());
+        const pages = await merged.copyPages(src, src.getPageIndices());
+        pages.forEach(p => merged.addPage(p));
+      }
+      const out = await merged.save();
+      const blob = new Blob([out], { type: "application/pdf" });
+      const file = new File([blob], "dossie-comprovantes.pdf", { type: "application/pdf" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ title: "Dossiê de Comprovantes", files: [file] });
+      } else {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "dossie-comprovantes.pdf";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      }
+    }
+
+    window.addEventListener("resize", () => {
+      if (pdfDoc && fitMode) renderPdf();
+    });
+
+    (function init() {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme === "dark" || savedTheme === "light") {
+        aplicarTema(savedTheme);
+      } else {
+        const h = new Date().getHours();
+        aplicarTema(h >= 6 && h < 18 ? "light" : "dark");
+      }
+    })();
+  </script>
+</body>
+</html>
